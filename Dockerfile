@@ -30,9 +30,9 @@ ENV RAILS_ENV="production" \
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
-# Install the Node.js LTS runtime used to build JavaScript assets
+# Install Node.js and Yarn Classic to build JavaScript assets
 COPY --from=node /usr/local/ /usr/local/
-COPY --from=node /opt/yarn-v1.22.22/ /opt/yarn-v1.22.22/
+RUN npm install --global yarn@1.22.22
 
 # Install packages needed to build gems and JavaScript assets
 RUN apt-get update -qq && \

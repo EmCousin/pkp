@@ -7,9 +7,9 @@ ARG NODE_VERSION=26.13.1
 FROM docker.io/library/node:$NODE_VERSION-slim AS node
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
-# Install the Node.js LTS runtime used by the development asset watcher
+# Install Node.js and Yarn Classic for the development asset watcher
 COPY --from=node /usr/local/ /usr/local/
-COPY --from=node /opt/yarn-v1.22.22/ /opt/yarn-v1.22.22/
+RUN npm install --global yarn@1.22.22
 
 # Rails app lives here
 WORKDIR /rails
