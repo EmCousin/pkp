@@ -10,6 +10,97 @@ describe 'Admin course unavailability periods', type: :request do
 
   before { sign_in create(:user, :admin, phone_number: '+33612345679') }
 
+  it 'renders required date inputs with the standard admin field styling' do
+    get new_admin_course_unavailability_period_path
+
+    inputs = response.parsed_body.css('input[type="date"]')
+    expect(inputs.pluck('name')).to contain_exactly(
+      'course_unavailability_period[starts_on]', 'course_unavailability_period[ends_on]'
+    )
+    inputs.each do |input|
+      expect(input['required']).not_to be_nil
+      expect(input['class'].split).to include(
+        'border', 'px-3', 'py-2', 'shadow-sm', 'focus:ring-slate-800', 'focus:border-slate-800'
+      )
+    end
+  end
+
+  it 'uses the standard course page heading and explains the restrictions on each page' do
+    period = create(:course_unavailability_period, platform:, courses: [course])
+    paths = [admin_course_unavailability_periods_path, new_admin_course_unavailability_period_path,
+             edit_admin_course_unavailability_period_path(period), admin_course_unavailability_period_path(period)]
+
+    paths.each do |path|
+      get path
+
+      headings = response.parsed_body.css('h1')
+      expect(headings.size).to eq(1)
+      expect(headings.first['class'].split).to include('text-center', 'text-amber-500', 'mb-4')
+      expect(response.parsed_body.text).to include(
+        'du premier au dernier jour inclus',
+        'Les séances, inscriptions et feuilles de présence déjà créées sont conservées.'
+      )
+    end
+  end
+
+  it 'aligns course checkboxes with their labels and explains the selection' do
+    get new_admin_course_unavailability_period_path
+
+    fieldset = response.parsed_body.at_css('fieldset')
+    expect(fieldset['aria-describedby']).to eq('period-courses-hint')
+    expect(fieldset.text).to include('Cochez au moins un cours.')
+    checkbox = fieldset.at_css('label input[data-course-selection-target="course"]')
+    expect(checkbox['class'].split).to include('mt-1', 'h-4', 'w-4', 'shrink-0')
+    expect(checkbox.parent.at_css('span.block.font-medium').text).to eq(course.title)
+    expect(response.parsed_body.at_css('#period-dates-hint').text).to include('Pour une seule journée')
+  end
+
+  it 'lists affected courses as links to their admin pages' do
+    other_course = create(:course, category: course.category, title: 'Another course')
+    period = create(:course_unavailability_period, platform:, courses: [course, other_course])
+
+    get admin_course_unavailability_period_path(period)
+
+    links = response.parsed_body.css('dd ul li a')
+    expect(links.pluck('href')).to contain_exactly(admin_course_path(course), admin_course_path(other_course))
+    expect(links.map(&:text)).to contain_exactly(course.title, other_course.title)
+  end
+
+  it 'renders button-styled navigation and a delete form on the details page' do
+    period = create(:course_unavailability_period, platform:, courses: [course])
+
+    get admin_course_unavailability_period_path(period)
+
+    [admin_course_unavailability_periods_path, edit_admin_course_unavailability_period_path(period)].each do |path|
+      link = response.parsed_body.at_css("a.inline-flex[href='#{path}']")
+      expect(link['class'].split).to include('border', 'rounded-md', 'px-3', 'py-1.5')
+    end
+    form = response.parsed_body.at_css("form[action='#{admin_course_unavailability_period_path(period)}']")
+    expect(form['method']).to eq('post')
+    expect(form.at_css('input[name="_method"]')['value']).to eq('delete')
+    expect(form.at_css('input[type="submit"]')['class'].split).to include('border-red-600', 'rounded-md')
+  end
+
+  it 'lists linked courses and button-styled actions in each overview card' do
+    other_course = create(:course, category: course.category, title: 'Another course')
+    period = create(:course_unavailability_period, platform:, courses: [course, other_course])
+
+    get admin_course_unavailability_periods_path
+
+    card = response.parsed_body.at_css('article')
+    expect(card.css('ul li a').pluck('href')).to contain_exactly(
+      admin_course_path(course), admin_course_path(other_course)
+    )
+    expect(card.css('ul li a').map(&:text)).to contain_exactly(course.title, other_course.title)
+    expect(card.at_css('h2 a')['href']).to eq(admin_course_unavailability_period_path(period))
+    edit_link = card.at_css("a[href='#{edit_admin_course_unavailability_period_path(period)}']")
+    expect(edit_link['class'].split).to include('border-yellow-600', 'rounded-md', 'px-3', 'py-1.5')
+    form = card.at_css("form[action='#{admin_course_unavailability_period_path(period)}']")
+    expect(form['method']).to eq('post')
+    expect(form.at_css('input[name="_method"]')['value']).to eq('delete')
+    expect(form.at_css('input[type="submit"]')['class'].split).to include('border-red-600', 'rounded-md')
+  end
+
   it 'creates, displays, updates, and deletes a period' do
     get new_admin_course_unavailability_period_path
     expect(response).to have_http_status(:ok)
@@ -66,7 +157,7 @@ describe 'Admin course unavailability periods', type: :request do
       get admin_course_unavailability_periods_path
       expect(response.parsed_body.text).to include(
         'Course unavailability',
-        'Block discovery sessions and new attendance sheets for a date range.',
+        'Record dates without classes, such as holidays or a venue closure.',
         'New period',
         'Unavailability periods'
       )
@@ -180,6 +271,8 @@ describe 'Admin course unavailability periods', type: :request do
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include(course.title, '22 décembre 2026', '2 inscriptions confirmées')
+    expect(response.parsed_body.at_css('h1')['class'].split).to include('text-center', 'text-amber-500')
+    expect(response.parsed_body.text).to include('Les inscriptions existantes seront conservées.')
     expect(response.parsed_body.css('input[name="course_unavailability_period[course_ids][]"]').pluck('value')).to eq([course.id.to_s])
     expect(response.parsed_body.at_css('input[name="course_unavailability_period[conflict_confirmation]"]')['value']).to eq('true')
 

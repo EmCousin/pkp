@@ -4,6 +4,7 @@ module Admin
   class CourseUnavailabilityPeriodsController < BaseController
     before_action :set_course_unavailability_period, only: %i[show edit update destroy]
     before_action :set_courses, only: %i[new create edit update]
+    before_action :render_course_selection, only: %i[create update]
 
     def index
       periods = Current.platform.course_unavailability_periods
@@ -13,11 +14,12 @@ module Admin
     def show; end
 
     def new
-      @course_unavailability_period = Current.platform.course_unavailability_periods.new(period_attributes_from_query)
+      @course_unavailability_period = Current.platform.course_unavailability_periods.new
+      assign_form_preview(period_attributes_from_query) if params[:course_unavailability_period]
     end
 
     def edit
-      @course_unavailability_period.assign_attributes(period_attributes_from_query)
+      assign_form_preview(period_attributes_from_query) if params[:course_unavailability_period]
     end
 
     def create
@@ -61,6 +63,23 @@ module Admin
       return {} unless params[:course_unavailability_period]
 
       course_unavailability_period_params
+    end
+
+    def render_course_selection
+      return unless %w[all none].include?(params[:course_selection])
+
+      @course_unavailability_period ||= Current.platform.course_unavailability_periods.new
+      assign_form_preview(course_unavailability_period_params)
+      selected_courses = params[:course_selection] == 'all' ? @courses.to_a : []
+      @course_unavailability_period.association(:courses).target = selected_courses
+      render @course_unavailability_period.persisted? ? :edit : :new
+    end
+
+    def assign_form_preview(attributes)
+      @course_unavailability_period.assign_attributes(attributes.except(:course_ids, :conflict_confirmation))
+      # Association writers persist changes immediately on saved records. A form preview must not.
+      @course_unavailability_period.association(:courses).target =
+        @courses.where(id: attributes[:course_ids]).to_a
     end
 
     def persistence_outcome

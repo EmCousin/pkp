@@ -459,19 +459,32 @@ fr:
 
   admin:
     course_unavailability_periods:
+      effects:
+        title: Ce que cette période bloque
+        blocked: Pour les cours sélectionnés, la programmation de cours découverte, les nouvelles inscriptions à ces séances et la création de feuilles de présence sont bloquées du premier au dernier jour inclus.
+        preserved: Les séances, inscriptions et feuilles de présence déjà créées sont conservées. Si des participants sont déjà inscrits à un cours découverte, prévenez-les et gérez leur inscription séparément.
+      form:
+        select_all: Tout sélectionner
+        deselect_all: Tout désélectionner
+        selection_hint: Ces boutons rechargent le formulaire pour changer la sélection, sans sauvegarder la période. Les dates saisies sont conservées.
+        dates_hint: Choisissez le premier et le dernier jour sans cours. Pour une seule journée, indiquez la même date dans les deux champs.
+        courses_hint: Cochez au moins un cours. Seuls les cours cochés seront indisponibles ; les autres gardent leur fonctionnement habituel.
       index:
         title: Indisponibilités des cours
-        description: Bloquez les cours découverte et les nouvelles feuilles de présence pendant une période.
+        description: Déclarez ici les périodes sans cours, par exemple les vacances, un jour férié ou une fermeture de salle. Choisissez les dates et les cours concernés pour chaque période.
         new: Nouvelle période
         dates: Du %{starts_on} au %{ends_on}
-        empty: Aucune période d'indisponibilité.
+        empty: Aucune période d'indisponibilité. Utilisez « Nouvelle période » pour déclarer des dates sans cours.
       new:
         title: Nouvelle période d'indisponibilité
+        description: Indiquez les dates sans cours, puis sélectionnez les cours concernés. Vérifiez votre sélection avant de sauvegarder.
       edit:
         title: Modifier la période d'indisponibilité
+        description: Ajustez les dates ou les cours concernés, puis sauvegardez. Les changements s'appliquent dès la sauvegarde.
       confirm:
         title: Des cours découverte sont déjà programmés
-        description: Cette période rendra indisponibles des séances déjà créées. Vérifiez les inscriptions avant de continuer.
+        description: Les cours découverte ci-dessous ont lieu pendant la période choisie. Confirmer bloquera les nouvelles inscriptions à ces séances.
+        registrations_hint: Les inscriptions existantes seront conservées. Consultez le nombre de participants confirmés pour chaque séance, puis prévenez les personnes concernées et gérez leur inscription séparément. Vous pouvez aussi revenir au formulaire pour ajuster les dates ou les cours.
         conflict:
           one: "%{course}, le %{date} : %{count} inscription confirmée"
           other: "%{course}, le %{date} : %{count} inscriptions confirmées"
@@ -479,6 +492,8 @@ fr:
         confirm: Confirmer l'indisponibilité
       show:
         title: Période d'indisponibilité
+        description: Consultez les dates et les cours concernés par cette période. Cliquez sur un cours pour ouvrir sa fiche.
+        manage_hint: Modifiez cette période pour ajuster les dates ou les cours. La supprimer lève uniquement le blocage lié à cette période ; les autres périodes restent applicables.
       create:
         success: Période d'indisponibilité créée
       update:

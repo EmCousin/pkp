@@ -10,33 +10,60 @@
     </div>
   <% end %>
 
-  <div class="grid gap-6 sm:grid-cols-2">
+  <%= render 'effects' %>
+  <p id="period-dates-hint" class="text-sm text-gray-600"><%= t('.dates_hint') %></p>
+  <div class="grid gap-6 sm:grid-cols-2" aria-describedby="period-dates-hint">
     <div>
       <%= form.label :starts_on, class: "block text-sm font-medium text-gray-700" %>
-      <%= form.date_field :starts_on, required: true, class: "mt-1 block w-full rounded-md border-gray-300" %>
+      <%= form.date_field :starts_on, required: true, class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
     </div>
     <div>
       <%= form.label :ends_on, class: "block text-sm font-medium text-gray-700" %>
-      <%= form.date_field :ends_on, required: true, class: "mt-1 block w-full rounded-md border-gray-300" %>
+      <%= form.date_field :ends_on, required: true, class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
     </div>
   </div>
 
-  <fieldset class="rounded-lg border border-gray-200 p-5">
+  <fieldset class="rounded-lg border border-gray-200 p-5" aria-describedby="period-courses-hint" data-controller="course-selection">
     <legend class="px-2 font-semibold text-gray-900"><%= CourseUnavailabilityPeriod.human_attribute_name(:courses) %></legend>
-    <div class="mt-2 grid gap-3 sm:grid-cols-2">
+    <p id="period-courses-hint" class="mt-2 text-sm text-gray-600"><%= t('.courses_hint') %></p>
+    <%= hidden_field_tag 'course_unavailability_period[course_ids][]', '' %>
+    <div class="mt-4" hidden data-course-selection-target="toggle">
+      <label class="flex items-center gap-3 p-2 text-sm font-medium text-gray-900">
+        <%= check_box_tag 'select_all_courses', '1', false,
+                          class: "h-4 w-4 shrink-0 rounded border-gray-300 text-slate-800 focus:ring-slate-800",
+                          data: { course_selection_target: 'master', action: 'change->course-selection#toggleAll' } %>
+        <%= t('.select_all') %>
+      </label>
+    </div>
+    <div class="mt-4" data-course-selection-target="fallback">
+      <div class="flex flex-wrap gap-3">
+        <% %w[all none].each do |selection| %>
+          <%= button_tag t(selection == 'all' ? '.select_all' : '.deselect_all'),
+                         name: 'course_selection', value: selection, formnovalidate: true,
+                         class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+        <% end %>
+      </div>
+      <p class="mt-2 text-sm text-gray-600"><%= t('.selection_hint') %></p>
+    </div>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
       <% @courses.each do |course| %>
-        <label class="flex items-start gap-3">
+        <label class="flex items-start gap-3 rounded-md p-2 hover:bg-gray-50">
           <%= check_box_tag 'course_unavailability_period[course_ids][]', course.id,
                             course_unavailability_period.course_ids.include?(course.id),
-                            id: "course_unavailability_period_course_ids_#{course.id}" %>
-          <span><%= course.title %> <span class="text-sm text-gray-500"><%= course.category.title %></span></span>
+                            id: "course_unavailability_period_course_ids_#{course.id}",
+                            data: { course_selection_target: 'course', action: 'change->course-selection#refresh' },
+                            class: "mt-1 h-4 w-4 shrink-0 rounded border-gray-300 text-slate-800 focus:ring-slate-800" %>
+          <span class="min-w-0 text-sm leading-6 text-gray-900">
+            <span class="block font-medium"><%= course.title %></span>
+            <span class="block text-gray-500"><%= course.category.title %></span>
+          </span>
         </label>
       <% end %>
     </div>
   </fieldset>
 
   <div class="flex items-center justify-end gap-4">
-    <%= link_to t('defaults.cancel'), admin_course_unavailability_periods_path, class: "text-gray-700 hover:underline" %>
+    <%= link_to t('defaults.cancel'), admin_course_unavailability_periods_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
     <%= form.submit t('defaults.save'), class: "rounded-md bg-slate-800 px-4 py-2 text-white hover:bg-slate-900" %>
   </div>
 <% end %>

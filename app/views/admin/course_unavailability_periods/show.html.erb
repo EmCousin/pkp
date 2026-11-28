@@ -1,6 +1,7 @@
 <div class="max-w-4xl mx-auto px-4 py-8">
+  <%= render 'header', title: t('.title'), description: t('.description') %>
   <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <h1 class="text-2xl font-bold text-gray-900"><%= t('.title') %></h1>
+    <%= render 'effects' %>
     <dl class="mt-6 space-y-4">
       <div>
         <dt class="text-sm font-medium text-gray-500"><%= CourseUnavailabilityPeriod.human_attribute_name(:starts_on) %></dt>
@@ -12,15 +13,20 @@
       </div>
       <div>
         <dt class="text-sm font-medium text-gray-500"><%= CourseUnavailabilityPeriod.human_attribute_name(:courses) %></dt>
-        <dd class="text-gray-900"><%= @course_unavailability_period.courses.map(&:title).to_sentence %></dd>
+        <dd class="mt-2">
+          <%= render 'courses', courses: @course_unavailability_period.courses %>
+        </dd>
       </div>
     </dl>
+    <p class="mt-4 text-sm text-gray-600"><%= t('.manage_hint') %></p>
 
-    <div class="mt-8 flex items-center gap-4">
-      <%= link_to t('defaults.back'), admin_course_unavailability_periods_path, class: "text-gray-700 hover:underline" %>
-      <%= link_to t('defaults.edit'), [:edit, :admin, @course_unavailability_period], class: "text-blue-700 hover:underline" %>
+    <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-6">
+      <%= link_to t('defaults.back'), admin_course_unavailability_periods_path,
+                  class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      <%= link_to t('defaults.edit'), [:edit, :admin, @course_unavailability_period],
+                  class: "inline-flex items-center px-3 py-1.5 border border-yellow-600 text-yellow-600 hover:bg-yellow-50 text-sm rounded-md" %>
       <%= button_to t('defaults.destroy'), [:admin, @course_unavailability_period], method: :delete,
-                    class: "text-red-700 hover:underline" %>
+                    class: "px-3 py-1.5 border border-red-600 text-red-600 hover:bg-red-50 text-sm rounded-md" %>
     </div>
   </div>
 </div>

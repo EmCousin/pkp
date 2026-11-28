@@ -88,6 +88,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_120000) do
     t.index ["course_id"], name: "index_attendance_sheets_on_course_id"
   end
 
+  create_table "auth_sessions", force: :cascade do |t|
+    t.bigint "authentication_generation", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.string "credential_fingerprint", null: false
+    t.string "ip_address"
+    t.datetime "last_seen_at", null: false
+    t.datetime "remembered_until"
+    t.datetime "updated_at", null: false
+    t.string "user_agent"
+    t.bigint "user_id", null: false
+    t.index ["last_seen_at"], name: "index_auth_sessions_on_last_seen_at"
+    t.index ["remembered_until"], name: "index_auth_sessions_on_remembered_until"
+    t.index ["user_id"], name: "index_auth_sessions_on_user_id"
+  end
+
   create_table "billing_invoices", force: :cascade do |t|
     t.decimal "amount", null: false
     t.datetime "completed_at"
@@ -300,6 +315,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_120000) do
   create_table "users", force: :cascade do |t|
     t.string "address"
     t.boolean "admin", default: false, null: false
+    t.bigint "authentication_generation", default: 0, null: false
     t.string "city"
     t.boolean "coach", default: false, null: false
     t.datetime "confirmation_sent_at", precision: nil
@@ -336,6 +352,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_120000) do
   add_foreign_key "attendance_records", "attendance_sheets"
   add_foreign_key "attendance_records", "members"
   add_foreign_key "attendance_sheets", "courses"
+  add_foreign_key "auth_sessions", "users", on_delete: :cascade
   add_foreign_key "camps", "platforms"
   add_foreign_key "camps_subscriptions", "camps"
   add_foreign_key "camps_subscriptions", "subscriptions"

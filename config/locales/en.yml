@@ -405,6 +405,9 @@ en:
       destroy:
         success: "Course deleted"
       form:
+        select_all: Select all courses
+        deselect_all: Deselect all courses
+        selection_hint: These buttons reload the form to change the selection without saving the period. Your dates are kept.
         new_category: "Add another category"
     categories:
       index:
@@ -598,19 +601,29 @@ en:
 
   admin:
     course_unavailability_periods:
+      effects:
+        title: What this period blocks
+        blocked: "For the selected courses, scheduling discovery sessions, registering for these sessions and creating attendance sheets are blocked from the first day through the last day, inclusive."
+        preserved: "Existing sessions, registrations and attendance sheets are kept. If participants have already registered for a discovery session, contact them and manage their registrations separately."
+      form:
+        dates_hint: "Choose the first and last day without classes. For a single day, enter the same date in both fields."
+        courses_hint: "Select at least one course. Only selected courses will be unavailable; other courses continue as usual."
       index:
         title: "Course unavailability"
-        description: "Block discovery sessions and new attendance sheets for a date range."
+        description: "Record dates without classes, such as holidays or a venue closure. Choose the dates and affected courses for each period."
         new: "New period"
         dates: "%{starts_on} to %{ends_on}"
-        empty: "No unavailability periods."
+        empty: "No unavailability periods. Use ‘New period’ to record dates without classes."
       new:
         title: "New unavailability period"
+        description: "Enter the dates without classes, then select the affected courses. Check your selection before saving."
       edit:
         title: "Edit unavailability period"
+        description: "Adjust the dates or affected courses, then save. Changes apply as soon as you save."
       confirm:
         title: Discovery sessions are already scheduled
-        description: This period will make existing sessions unavailable. Review their registrations before you continue.
+        description: The discovery sessions below fall within the selected period. Confirming will block new registrations for these sessions.
+        registrations_hint: Existing registrations will be kept. Review the number of confirmed participants for each session, then contact those affected and manage their registrations separately. You can also return to the form to adjust the dates or courses.
         conflict:
           one: "%{course}, %{date}: %{count} confirmed registration"
           other: "%{course}, %{date}: %{count} confirmed registrations"
@@ -618,6 +631,8 @@ en:
         confirm: Confirm unavailability
       show:
         title: "Unavailability period"
+        description: "Review the dates and courses covered by this period. Select a course to open its admin page."
+        manage_hint: "Edit this period to adjust its dates or courses. Deleting it removes only this period’s restrictions; other periods still apply."
       create:
         success: "Course unavailability period created"
       update:
