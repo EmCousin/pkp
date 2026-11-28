@@ -1,0 +1,8 @@
+<ul class="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200">
+  <% courses.each do |course| %>
+    <li>
+      <%= link_to course.title, [:admin, course],
+                  class: "block px-4 py-3 text-sm font-medium text-slate-800 hover:bg-gray-50 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-800" %>
+    </li>
+  <% end %>
+</ul>

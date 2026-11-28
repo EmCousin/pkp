@@ -69,6 +69,7 @@ en:
     skip_to_content: "Skip to main content"
     send_reset_password_instructions: "Reset my password"
     are_you_sure: "Are you sure?"
+    cancel: "Cancel"
     save: "Save"
     welcome: "Welcome"
     select: "Select"
@@ -189,6 +190,8 @@ en:
               wrong_platform: "must belong to the same platform as the course"
         attendance_sheet:
           attributes:
+            date:
+              unavailable: "is not available for this course"
             course:
               locked: "cannot be changed while the sheet has attendance records"
               platform_locked: "cannot move an attendance sheet to another platform"
@@ -218,10 +221,22 @@ en:
               locked: "cannot be changed while the session has registrations"
               platform_locked: "cannot move a session to another platform"
               wrong_platform: "must belong to this platform"
+            starts_at:
+              unavailable: "is not available for this course"
         course:
           attributes:
             category:
               platform_locked: "cannot move a course to another platform"
+        course_unavailability_period:
+          attributes:
+            courses:
+              wrong_platform: "must belong to this platform"
+            ends_on:
+              greater_than_or_equal_to: "must be on or after the start date"
+    models:
+      course_unavailability_period:
+        one: "Course unavailability period"
+        other: "Course unavailability periods"
     attributes:
       user:
         first_name: "Account holder's first name"
@@ -241,6 +256,10 @@ en:
       platform:
         name: "Name"
         medical_certificate_validity_seasons: "Medical certificate validity in seasons"
+      course_unavailability_period:
+        starts_on: "Start date"
+        ends_on: "End date"
+        courses: "Courses"
       subscription:
         statuses:
           confirmed_bank_transfer: "Paid by bank transfer"
@@ -386,6 +405,9 @@ en:
       destroy:
         success: "Course deleted"
       form:
+        select_all: Select all courses
+        deselect_all: Deselect all courses
+        selection_hint: These buttons reload the form to change the selection without saving the period. Your dates are kept.
         new_category: "Add another category"
     categories:
       index:
@@ -509,6 +531,7 @@ en:
       coach: "Coach"
       members: "Members"
       courses: "Courses"
+      course_unavailability_periods: "Unavailability periods"
       subscriptions: "Subscriptions"
       platform_settings: "Settings"
       my_account: "My Account"
@@ -577,6 +600,45 @@ en:
         title: "Attendance sheet for %{course_title} - %{date}"
 
   admin:
+    course_unavailability_periods:
+      effects:
+        title: What this period blocks
+        blocked: "For the selected courses, scheduling discovery sessions, registering for these sessions and creating attendance sheets are blocked from the first day through the last day, inclusive."
+        preserved: "Existing sessions, registrations and attendance sheets are kept. If participants have already registered for a discovery session, contact them and manage their registrations separately."
+      form:
+        dates_hint: "Choose the first and last day without classes. For a single day, enter the same date in both fields."
+        courses_hint: "Select at least one course. Only selected courses will be unavailable; other courses continue as usual."
+      index:
+        title: "Course unavailability"
+        description: "Record dates without classes, such as holidays or a venue closure. Choose the dates and affected courses for each period."
+        new: "New period"
+        dates: "%{starts_on} to %{ends_on}"
+        empty: "No unavailability periods. Use ‘New period’ to record dates without classes."
+      new:
+        title: "New unavailability period"
+        description: "Enter the dates without classes, then select the affected courses. Check your selection before saving."
+      edit:
+        title: "Edit unavailability period"
+        description: "Adjust the dates or affected courses, then save. Changes apply as soon as you save."
+      confirm:
+        title: Discovery sessions are already scheduled
+        description: The discovery sessions below fall within the selected period. Confirming will block new registrations for these sessions.
+        registrations_hint: Existing registrations will be kept. Review the number of confirmed participants for each session, then contact those affected and manage their registrations separately. You can also return to the form to adjust the dates or courses.
+        conflict:
+          one: "%{course}, %{date}: %{count} confirmed registration"
+          other: "%{course}, %{date}: %{count} confirmed registrations"
+        edit: Edit the period
+        confirm: Confirm unavailability
+      show:
+        title: "Unavailability period"
+        description: "Review the dates and courses covered by this period. Select a course to open its admin page."
+        manage_hint: "Edit this period to adjust its dates or courses. Deleting it removes only this period’s restrictions; other periods still apply."
+      create:
+        success: "Course unavailability period created"
+      update:
+        success: "Course unavailability period updated"
+      destroy:
+        success: "Course unavailability period deleted"
     platforms:
       edit:
         title: "Platform settings"
