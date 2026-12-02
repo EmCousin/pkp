@@ -46,6 +46,7 @@ en:
       placeholder_customer_name: "The customer's name has not been completed yet; the invoice cannot be synced"
   defaults:
     added: "Added"
+    agenda: "Schedule"
     attach: "Attach"
     dismiss: "Close"
     close: "Close"
