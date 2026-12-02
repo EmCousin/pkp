@@ -24,7 +24,7 @@
               <% else %>
                 <%= l(entry.starts_on, format: '%A %-d %B') %>
               <% end %>
-              <% if @agenda.multiple_members? %>
+              <% if @agenda.members.many? %>
                 · <%= entry.member.full_name %>
               <% end %>
             </p>

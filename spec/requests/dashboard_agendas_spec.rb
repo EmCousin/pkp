@@ -157,10 +157,13 @@ describe 'Dashboard agenda', type: :request do
     end
 
     it 'skips the summer vacation from July 12' do
+      monday_course = create(:course, category:, title: 'Cours du lundi', weekday: :lundi)
+      AnnualSubscription.find_by!(member:, year: 2026).update!(courses: [wednesday_course, monday_course])
+
       travel_to(Time.zone.local(2027, 7, 5, 12)) { get dashboard_agenda_path }
 
-      expect(response.body).to include('mercredi 7 juillet')
-      expect(response.body).not_to include('14 juillet', '21 juillet', '28 juillet')
+      expect(response.body).to include('lundi 5 juillet', 'mercredi 7 juillet')
+      expect(response.body).not_to include('12 juillet', '14 juillet', '21 juillet', '28 juillet')
     end
 
     it 'matches the season by occurrence date' do
@@ -171,6 +174,17 @@ describe 'Dashboard agenda', type: :request do
       expect(response.body).to include('Mika Dupont')
       expect(response.body).not_to include('Clarence Asselin')
     end
+  end
+
+  it 'includes camps ending today or starting on the last day of the agenda' do
+    last_day = create(:camp, title: 'Stage du dernier jour', starts_at: Date.new(2026, 12, 31), ends_at: Date.new(2027, 1, 2))
+    ending_today = create(:camp, title: 'Stage se terminant aujourd’hui', starts_at: Date.new(2026, 11, 30), ends_at: Date.new(2026, 12, 2))
+    register_camp(member, last_day)
+    register_camp(member, ending_today)
+
+    travel_to(today) { get dashboard_agenda_path }
+
+    expect(response.body).to include(last_day.title, ending_today.title)
   end
 
   it 'links to the agenda from the dashboard' do

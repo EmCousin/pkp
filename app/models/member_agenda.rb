@@ -8,7 +8,7 @@ class MemberAgenda
     def camp? = kind == :camp
   end
 
-  attr_reader :today
+  attr_reader :members, :today
 
   def initialize(members:, subscriptions:, today: Time.find_zone!(PARIS).today)
     @members = members.to_a
@@ -22,10 +22,6 @@ class MemberAgenda
     end
   end
 
-  def multiple_members?
-    @members.many?
-  end
-
   private
 
   def window
@@ -33,33 +29,36 @@ class MemberAgenda
   end
 
   def course_entries
-    annual_subscriptions.flat_map do |subscription|
-      subscription.courses.select(&:active?).flat_map do |course|
-        course_dates(course, subscription.year).map do |date|
-          Entry.new(starts_on: date, ends_on: nil, title: course.title, kind: :course,
-                    cancelled: unavailable?(course, date), member: subscription.member)
-        end
+    @subscriptions.each_with_object([]) do |subscription, entries|
+      next unless subscription.is_a?(AnnualSubscription) && subscription.parent_subscription_id.nil?
+
+      subscription.courses.each do |course|
+        append_course_entries(entries, course, subscription) if course.active?
       end
     end
   end
 
-  def course_dates(course, year)
-    weekday = Course.weekdays.fetch(course.weekday)
-    window.select do |date|
-      date.cwday == weekday && !vacation?(date) && Subscription.current_year(date) == year
+  def append_course_entries(entries, course, subscription)
+    course_dates(course).each do |date|
+      next if vacation?(date) || Subscription.current_year(date) != subscription.year
+
+      entries << Entry.new(starts_on: date, ends_on: nil, title: course.title, kind: :course,
+                           cancelled: unavailable?(course, date), member: subscription.member)
     end
   end
 
+  def course_dates(course)
+    weekday = Course.weekdays.fetch(course.weekday)
+    first_date = today + ((weekday - today.cwday) % 7)
+    first_date.step(window.end, 7)
+  end
+
   def vacation?(date)
-    date >= Course.vacation_start(date.year).to_date && date.month.in?(Course::VACATION_MONTHS)
+    date.month.in?(Course::VACATION_MONTHS) && !date.before?(Course.vacation_start(date.year).to_date)
   end
 
   def unavailable?(course, date)
     course.course_unavailability_periods.any? { |period| date.between?(period.starts_on, period.ends_on) }
-  end
-
-  def annual_subscriptions
-    @subscriptions.select { |s| s.is_a?(AnnualSubscription) && s.parent_subscription_id.nil? }
   end
 
   def camp_entries
@@ -73,6 +72,6 @@ class MemberAgenda
   end
 
   def camp_in_window?(camp)
-    camp.starts_at && camp.ends_at && camp.starts_at <= window.end && camp.ends_at >= today
+    camp.starts_at? && camp.ends_at? && !camp.starts_at.after?(window.end) && !camp.ends_at.before?(today)
   end
 end
