@@ -22,10 +22,10 @@ platform.update!(
   medical_certificate_validity_seasons: 3
 )
 
-{ menu: :signed_in, footer: :everyone }.each do |placement, audience|
-  platform.navigation_links.find_or_create_by!(placement:, url: 'https://www.parkourparis.fr/agenda') do |link|
+{ SiteBuilder::MenuLink => :signed_in, SiteBuilder::FooterLink => :everyone }.each do |model, audience|
+  model.find_or_create_by!(platform:, url: 'https://www.parkourparis.fr/agenda') do |link|
     link.assign_attributes(audience:, position: 1,
-                           labels_attributes: [{ locale: 'fr', text: 'Agenda' }, { locale: 'en', text: 'Schedule' }])
+                           navigation_link_labels_attributes: [{ locale: 'fr', text: 'Agenda' }, { locale: 'en', text: 'Schedule' }])
   end
 end
 

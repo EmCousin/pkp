@@ -1,16 +1,15 @@
 <% content_for :title, t('.title') %>
 
 <div class="max-w-4xl mx-auto px-4 py-8">
-  <div class="flex flex-wrap items-start justify-between gap-4 mb-8">
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900"><%= t('.title') %></h1>
-      <p class="mt-2 text-gray-600"><%= t('.description', platform: Current.platform.name) %></p>
-    </div>
+  <h1 class="text-2xl text-center font-bold mb-4 text-amber-500"><%= t('.title') %></h1>
+  <div class="border-b border-gray-200"></div>
+  <p class="mt-4 text-gray-700"><%= t('.description', platform: Current.platform.name) %></p>
+  <div class="flex justify-end my-6">
     <%= link_to t('.new'), new_admin_navigation_link_path,
-                class: "rounded-md bg-slate-800 px-4 py-2 text-white hover:bg-slate-900" %>
+                class: "inline-flex items-center justify-center px-4 py-2 rounded-md bg-slate-800 text-white hover:bg-slate-900" %>
   </div>
 
-  <% NavigationLink.placements.each_key do |placement| %>
+  <% SiteBuilder::NavigationLink::PLACEMENTS.each_key do |placement| %>
     <% links = @links_by_placement.fetch(placement, []) %>
     <section class="mb-8">
       <h2 class="mb-3 text-lg font-semibold text-gray-900"><%= t("admin.navigation_links.placements.#{placement}") %></h2>
@@ -29,10 +28,10 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <%= link_to t('defaults.edit'), edit_admin_navigation_link_path(link),
-                            class: "rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100",
+                            class: "inline-flex items-center px-3 py-1.5 border border-yellow-600 text-yellow-600 hover:bg-yellow-50 text-sm rounded-md",
                             aria: { label: t('.edit_link', label: link.label) } %>
                 <%= button_to t('defaults.destroy'), admin_navigation_link_path(link), method: :delete,
-                              class: "rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50",
+                              class: "px-3 py-1.5 border border-red-600 text-red-600 hover:bg-red-50 text-sm rounded-md",
                               aria: { label: t('.delete_link', label: link.label) } %>
               </div>
             </li>

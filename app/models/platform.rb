@@ -11,7 +11,7 @@ class Platform < ApplicationRecord
   has_many :attendance_records, through: :attendance_sheets
   has_many :camps, dependent: :restrict_with_error
   has_many :course_unavailability_periods, dependent: :destroy
-  has_many :navigation_links, dependent: :destroy
+  has_many :navigation_links, class_name: 'SiteBuilder::NavigationLink', dependent: :destroy
 
   validates :name, presence: true, uniqueness: true
   validates :domain, presence: true, uniqueness: true

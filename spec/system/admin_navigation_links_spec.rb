@@ -10,7 +10,7 @@ describe 'Navigation link management', type: :system do # rubocop:disable Metric
     driven_by :selenium, using: :headless_chrome, screen_size: [1400, 900], options: { name: :chrome_without_javascript } do |options|
       options.add_preference('profile.managed_default_content_settings.javascript', 2)
     end
-    platform.navigation_links.create!(labels_attributes: [{ locale: 'fr', text: 'Infos' }], url: '/infos', position: 2)
+    SiteBuilder::MenuLink.create!(platform:, navigation_link_labels_attributes: [{ locale: 'fr', text: 'Infos' }], url: '/infos', position: 2)
   end
 
   around { |example| with_app_host('http://lvh.me') { example.run } }
@@ -35,7 +35,7 @@ describe 'Navigation link management', type: :system do # rubocop:disable Metric
     fill_in 'Position', with: 1
     click_button 'Sauvegarder'
     expect(page).to have_title('Éditeur du site')
-    expect(platform.navigation_links.find_by!(url: '/contact').labels.pluck(:locale)).to eq(['fr'])
+    expect(platform.navigation_links.find_by!(url: '/contact').navigation_link_labels.pluck(:locale)).to eq(['fr'])
     click_button 'Déconnexion'
     expect(page).to have_current_path(new_user_session_path)
 

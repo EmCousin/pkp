@@ -128,14 +128,14 @@ en:
         required: "is required"
         taken: "has already been taken"
       models:
-        navigation_link:
+        "site_builder/navigation_link":
           attributes:
             url:
               invalid_destination: must be an HTTP or HTTPS address or a site path starting with /.
-            labels:
+            navigation_link_labels:
               missing_default: must include a label for the default locale (%{locale_key}).
               duplicate_locale: must contain no more than one label per locale.
-        navigation_link_label:
+        "site_builder/navigation_link_label":
           attributes:
             locale:
               invalid_tag: must be a locale code such as fr, en, or fr-CA.
@@ -250,12 +250,13 @@ en:
         one: "Course unavailability period"
         other: "Course unavailability periods"
     attributes:
-      navigation_link:
-        labels: Labels
-        "labels.locale": Locale code
-        "labels.text": Label text
+      "site_builder/navigation_link":
+        navigation_link_labels: Labels
+        "navigation_link_labels.locale": Locale code
+        "navigation_link_labels.text": Label text
         url: Link address
         placement: Location
+        type: Location
         audience: Visibility
         position: Position
       user:
@@ -675,7 +676,6 @@ en:
       edit:
         title: Edit link
       form:
-        back: Back to links
         url_hint: "Enter a full address (https://…) or a path on this site (/…)."
         position_hint: Lower numbers appear first. Links with the same position appear in the order they were created.
       label_fields:

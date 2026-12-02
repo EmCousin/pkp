@@ -104,14 +104,14 @@ fr:
         taken: est dejà pris
         event_year_locked: ne peut pas changer de saison lorsque des inscriptions existent
       models:
-        navigation_link:
+        "site_builder/navigation_link":
           attributes:
             url:
               invalid_destination: doit être une adresse HTTP ou HTTPS ou un chemin du site commençant par /.
-            labels:
+            navigation_link_labels:
               missing_default: doivent inclure un libellé dans la langue par défaut (%{locale_key}).
               duplicate_locale: ne peuvent contenir qu’un libellé par code de langue.
-        navigation_link_label:
+        "site_builder/navigation_link_label":
           attributes:
             locale:
               invalid_tag: doit être un code de langue comme fr, en ou fr-CA.
@@ -263,12 +263,13 @@ fr:
         one: Inscription
         other: Inscriptions
     attributes:
-      navigation_link:
-        labels: Les libellés
-        "labels.locale": Le code de langue
-        "labels.text": Le texte du libellé
+      "site_builder/navigation_link":
+        navigation_link_labels: Les libellés
+        "navigation_link_labels.locale": Le code de langue
+        "navigation_link_labels.text": Le texte du libellé
         url: Adresse du lien
         placement: Emplacement
+        type: Emplacement
         audience: Visibilité
         position: Position
       camp:
@@ -534,7 +535,6 @@ fr:
       edit:
         title: Modifier le lien
       form:
-        back: Retour aux liens
         url_hint: "Indiquez une adresse complète (https://…) ou un chemin du site (/…)."
         position_hint: Les positions les plus basses apparaissent en premier. À position égale, le lien créé en premier apparaît avant les autres.
       label_fields:
