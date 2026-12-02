@@ -31,7 +31,7 @@ describe 'Navigation link management', type: :system do # rubocop:disable Metric
     expect(page).to have_no_link('Nous contacter')
     within('li', text: 'Nous contacter') { click_link 'Modifier' }
     expect(page).to have_field('Libellé traduit', with: 'Contact us')
-    check 'Supprimer ce libellé'
+    find('label', exact_text: 'Supprimer ce libellé').click
     fill_in 'Position', with: 1
     click_button 'Sauvegarder'
     expect(page).to have_title('Éditeur du site')

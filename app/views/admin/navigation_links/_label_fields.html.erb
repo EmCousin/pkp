@@ -4,7 +4,7 @@
 
   <%= form.fields_for :navigation_link_labels do |fields| %>
     <% label = fields.object %>
-    <fieldset class="grid items-end gap-3 border-t border-gray-200 pt-3 sm:grid-cols-[8rem_1fr]">
+    <fieldset class="grid min-w-0 items-start gap-3 border-t border-gray-200 pt-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
       <legend class="sr-only"><%= t('.row', number: fields.index + 1) %></legend>
       <div>
         <%= fields.label :locale, t('.locale'), class: label_class %>
@@ -16,10 +16,10 @@
         <%= fields.text_field :text, class: field_class, required: label.default_locale?, maxlength: 100 %>
       </div>
       <% unless label.default_locale? %>
-        <%= fields.label :_destroy, class: "#{label_class} sm:col-span-2" do %>
-          <%= fields.check_box :_destroy, checked: label.marked_for_destruction?,
-                               class: "h-4 w-4 rounded border-gray-300 text-slate-800 focus:ring-slate-800" %>
-          <%= t('.remove') %>
+        <%= fields.switch :_destroy, checked: label.marked_for_destruction?, class: "absolute",
+                          slider_class: "peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2",
+                          label_options: { class: "relative flex items-center gap-2 sm:col-start-2" } do %>
+          <span class="text-sm font-medium text-gray-700"><%= t('.remove') %></span>
         <% end %>
       <% end %>
     </fieldset>
