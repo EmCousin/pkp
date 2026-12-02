@@ -35,7 +35,7 @@
       <%= render 'layouts/navbar', menu_links: navigation.fetch('menu', []) %>
       <%= render 'admin/pricing_warning' if controller_path.start_with?('admin/') %>
 
-      <main id="main-content" tabindex="-1" class="flex-grow flex">
+      <main id="main-content" tabindex="-1" class="isolate flex-grow flex">
         <div class="max-w-7xl w-full mx-auto py-6 sm:px-6 lg:px-8">
           <%= yield %>
         </div>
