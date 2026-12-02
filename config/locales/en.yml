@@ -753,10 +753,9 @@ en:
     agendas:
       show:
         title: My schedule
-        description: "Your classes and camps over the next %{days} days."
         cancelled: Cancelled
         camp: Camp
-        camp_dates: "From %{starts_on} to %{ends_on}"
+        date_range: "From %{starts_on} to %{ends_on}"
         empty: No upcoming classes or camps.
     subscription:
       medical_certificate_from_season: "Valid certificate uploaded in %{season}"

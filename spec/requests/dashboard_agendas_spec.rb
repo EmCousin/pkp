@@ -163,13 +163,13 @@ describe 'Dashboard agenda', type: :request do
       travel_to(Time.zone.local(2027, 7, 5, 12)) { get dashboard_agenda_path }
 
       expect(response.body).to include('lundi 5 juillet', 'mercredi 7 juillet')
-      expect(response.body).not_to include('12 juillet', '14 juillet', '21 juillet', '28 juillet')
+      expect(occurrences('Cours du lundi')).to eq(1)
+      expect(occurrences('Adultes mercredi 19h')).to eq(1)
     end
 
     it 'matches the season by occurrence date' do
       travel_to(Time.zone.local(2027, 8, 25, 12)) { get dashboard_agenda_path }
 
-      expect(response.body).not_to include('25 août')
       expect(occurrences('mercredi 1 septembre')).to eq(1)
       expect(response.body).to include('Mika Dupont')
       expect(response.body).not_to include('Clarence Asselin')
@@ -185,6 +185,18 @@ describe 'Dashboard agenda', type: :request do
     travel_to(today) { get dashboard_agenda_path }
 
     expect(response.body).to include(last_day.title, ending_today.title)
+  end
+
+  it 'places a multi-day camp on each day it runs' do
+    camp = create(:camp, title: 'Stage de trois jours', starts_at: Date.new(2026, 12, 4), ends_at: Date.new(2026, 12, 6))
+    register_camp(member, camp)
+
+    travel_to(today) { get dashboard_agenda_path }
+
+    calendar = response.parsed_body.at_css('table[aria-labelledby="agenda-period"]')
+    expect(calendar.css('th').map(&:text)).to eq(%w[lun mar mer jeu ven sam dim])
+    occupied_dates = calendar.css('td').select { |cell| cell.text.include?(camp.title) }
+    expect(occupied_dates.map { |cell| cell.at_css('time')['datetime'] }).to eq(%w[2026-12-04 2026-12-05 2026-12-06])
   end
 
   it 'links to the agenda from the dashboard' do

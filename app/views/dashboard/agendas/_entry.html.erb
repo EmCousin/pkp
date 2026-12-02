@@ -1,0 +1,17 @@
+<li class="<%= class_names('rounded-md border-l-2 px-2 py-1.5 text-xs [overflow-wrap:anywhere]',
+                          'border-red-500 bg-red-50 text-red-900' => entry.cancelled,
+                          'border-amber-500 bg-amber-50 text-amber-950' => entry.camp?,
+                          'border-blue-500 bg-blue-50 text-blue-950' => !entry.cancelled && !entry.camp?) %>">
+  <p class="<%= class_names('font-semibold', 'line-through' => entry.cancelled) %>"><%= entry.title %></p>
+  <% if entry.cancelled %>
+    <p><%= t('dashboard.agendas.show.cancelled') %></p>
+  <% elsif entry.camp? %>
+    <p><%= t('dashboard.agendas.show.camp') %></p>
+    <% if date == [entry.starts_on, @agenda.today].max && entry.starts_on != entry.ends_on %>
+      <p><%= t('dashboard.agendas.show.date_range', starts_on: l(entry.starts_on, format: '%-d %B %Y'), ends_on: l(entry.ends_on, format: '%-d %B %Y')) %></p>
+    <% end %>
+  <% end %>
+  <% if show_member %>
+    <p><%= entry.member.full_name %></p>
+  <% end %>
+</li>

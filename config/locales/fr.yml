@@ -1308,10 +1308,9 @@ fr:
     agendas:
       show:
         title: Mon agenda
-        description: "Vos prochains cours et stages, sur %{days} jours."
         cancelled: Annulé
         camp: Stage
-        camp_dates: "Du %{starts_on} au %{ends_on}"
+        date_range: "Du %{starts_on} au %{ends_on}"
         empty: Aucun cours ni stage à venir.
     vacations:
       show:

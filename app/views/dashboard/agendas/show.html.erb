@@ -1,36 +1,50 @@
 <% content_for :title, t('.title') %>
 
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
   <h1 class="text-center text-2xl sm:text-3xl font-bold mb-4 text-slate-800"><%= t('.title') %></h1>
   <div class="border-b border-gray-200 mb-6"></div>
 
   <div class="rounded-lg bg-white p-4 shadow-sm sm:p-6">
-    <p class="mb-6 text-sm text-gray-600"><%= t('.description', days: MemberAgenda::WINDOW_DAYS) %></p>
+    <p id="agenda-period" class="mb-4 font-semibold text-gray-900">
+      <%= t('.date_range', starts_on: l(@agenda.today, format: :long), ends_on: l(@agenda.window.end, format: :long)) %>
+    </p>
     <% if @agenda.entries.any? %>
-      <ol class="space-y-3">
-        <% @agenda.entries.each do |entry| %>
-          <li class="rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <p class="min-w-0 break-words font-medium text-gray-900 <%= 'line-through' if entry.cancelled %>"><%= entry.title %></p>
-              <% if entry.cancelled %>
-                <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"><%= t('.cancelled') %></span>
-              <% elsif entry.camp? %>
-                <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700"><%= t('.camp') %></span>
+      <table aria-labelledby="agenda-period" class="block w-full md:table md:table-fixed md:border-collapse">
+        <thead class="hidden md:table-header-group">
+          <tr>
+            <% t('date.abbr_day_names').rotate.each do |weekday| %>
+              <th scope="col" class="border border-gray-200 bg-gray-50 p-2 text-left text-xs font-semibold text-gray-600"><%= weekday %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody class="block md:table-row-group">
+          <% @agenda.calendar_days.each_slice(7) do |week| %>
+            <tr class="block md:table-row">
+              <% week.each do |date, entries| %>
+                <% if entries.nil? %>
+                  <td class="hidden border border-gray-200 bg-gray-50 md:table-cell"></td>
+                <% else %>
+                  <td class="<%= class_names('min-w-0 border-gray-200 align-top md:h-28 md:border md:p-1.5',
+                                            'hidden md:table-cell' => entries.empty?,
+                                            'block border-t py-3 md:table-cell' => entries.any?,
+                                            'md:bg-blue-50' => date == @agenda.today) %>">
+                    <%= tag.time datetime: date.iso8601, aria: { current: ('date' if date == @agenda.today) },
+                                 class: "block px-1 text-sm font-semibold text-gray-900" do %>
+                      <span class="md:sr-only"><%= l(date, format: '%A %-d %B') %></span>
+                      <span class="hidden md:inline" aria-hidden="true"><%= l(date, format: date.day == 1 || date == @agenda.today ? '%-d %b' : '%-d') %></span>
+                    <% end %>
+                    <% if entries.any? %>
+                      <ul class="mt-2 space-y-1.5">
+                        <%= render partial: 'entry', collection: entries, locals: { show_member: @agenda.members.many?, date: } %>
+                      </ul>
+                    <% end %>
+                  </td>
+                <% end %>
               <% end %>
-            </div>
-            <p class="mt-1 text-sm text-gray-600">
-              <% if entry.camp? %>
-                <%= t('.camp_dates', starts_on: l(entry.starts_on, format: '%-d %B %Y'), ends_on: l(entry.ends_on, format: '%-d %B %Y')) %>
-              <% else %>
-                <%= l(entry.starts_on, format: '%A %-d %B') %>
-              <% end %>
-              <% if @agenda.members.many? %>
-                · <%= entry.member.full_name %>
-              <% end %>
-            </p>
-          </li>
-        <% end %>
-      </ol>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
     <% else %>
       <p class="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center font-medium text-gray-900"><%= t('.empty') %></p>
     <% end %>

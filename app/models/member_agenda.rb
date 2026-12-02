@@ -22,10 +22,25 @@ class MemberAgenda
     end
   end
 
-  private
+  def calendar_days
+    dates = window.begin.beginning_of_week(:monday)..window.end.end_of_week(:monday)
+    days = entries_by_day
+    dates.map { |date| [date, days[date]] }
+  end
 
   def window
     today..(today + (WINDOW_DAYS - 1))
+  end
+
+  private
+
+  def entries_by_day
+    dates = window
+    entries.each_with_object(dates.index_with { [] }) do |entry, days|
+      first = [entry.starts_on, dates.begin].max
+      last = [entry.ends_on || entry.starts_on, dates.end].min
+      (first..last).each { |date| days.fetch(date) << entry }
+    end
   end
 
   def course_entries
