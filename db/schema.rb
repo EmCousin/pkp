@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_04_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -259,6 +259,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_120000) do
     t.index ["user_id"], name: "index_members_on_user_id"
   end
 
+  create_table "navigation_links", force: :cascade do |t|
+    t.bigint "platform_id", null: false
+    t.string "placement", null: false
+    t.string "audience", null: false
+    t.integer "position", null: false
+    t.string "label_fr", null: false
+    t.string "label_en"
+    t.string "url", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["platform_id", "placement", "position"], name: "idx_on_platform_id_placement_position_a508125274"
+    t.check_constraint "\"position\" > 0", name: "navigation_links_positive_position"
+    t.check_constraint "audience::text = ANY (ARRAY['everyone'::character varying, 'signed_in'::character varying, 'signed_out'::character varying]::text[])", name: "navigation_links_valid_audience"
+    t.check_constraint "placement::text = ANY (ARRAY['menu'::character varying, 'footer'::character varying]::text[])", name: "navigation_links_valid_placement"
+  end
+
   create_table "platforms", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "domain", null: false
@@ -367,6 +383,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_120000) do
   add_foreign_key "discovery_sessions", "courses"
   add_foreign_key "members", "platforms"
   add_foreign_key "members", "users"
+  add_foreign_key "navigation_links", "platforms"
   add_foreign_key "pricings", "categories"
   add_foreign_key "subscriptions", "discovery_sessions"
   add_foreign_key "subscriptions", "members"

@@ -22,6 +22,12 @@ platform.update!(
   medical_certificate_validity_seasons: 3
 )
 
+{ menu: :signed_in, footer: :everyone }.each do |placement, audience|
+  platform.navigation_links.find_or_create_by!(placement:, url: 'https://www.parkourparis.fr/agenda') do |link|
+    link.assign_attributes(audience:, position: 1, label_fr: 'Agenda', label_en: 'Schedule')
+  end
+end
+
 user = User.new
 user.email = "monemail@mail.fr"
 user.first_name = "Maria"

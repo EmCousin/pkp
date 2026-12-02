@@ -97,6 +97,7 @@ Rails.application.routes.draw do
     get '/', to: redirect('/admin/members')
     concerns :courses_manageable
     resource :platform, only: %i[edit update]
+    resources :navigation_links, except: :show
     resources :course_unavailability_periods
 
     resources :categories, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
