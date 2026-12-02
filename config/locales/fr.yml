@@ -16,6 +16,7 @@ fr:
   defaults:
     action: Action
     added: "Ajouté"
+    agenda: "Agenda"
     archive: Archiver
     archived: Archivée
     are_you_sure: "Vous êtes sûr ?"
