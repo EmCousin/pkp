@@ -108,6 +108,14 @@ fr:
           attributes:
             url:
               invalid_destination: doit être une adresse HTTP ou HTTPS ou un chemin du site commençant par /.
+            labels:
+              missing_default: doivent inclure un libellé dans la langue par défaut (%{locale_key}).
+              duplicate_locale: ne peuvent contenir qu’un libellé par code de langue.
+        navigation_link_label:
+          attributes:
+            locale:
+              invalid_tag: doit être un code de langue comme fr, en ou fr-CA.
+              fixed: ne peut pas être modifié. Supprimez le libellé et ajoutez-en un nouveau.
         camp:
           attributes:
             ends_at:
@@ -256,8 +264,9 @@ fr:
         other: Inscriptions
     attributes:
       navigation_link:
-        label_fr: Libellé en français
-        label_en: Libellé en anglais
+        labels: Les libellés
+        "labels.locale": Le code de langue
+        "labels.text": Le texte du libellé
         url: Adresse du lien
         placement: Emplacement
         audience: Visibilité
@@ -526,9 +535,17 @@ fr:
         title: Modifier le lien
       form:
         back: Retour aux liens
-        label_en_hint: Si ce champ est vide, le libellé français est utilisé.
         url_hint: "Indiquez une adresse complète (https://…) ou un chemin du site (/…)."
         position_hint: Les positions les plus basses apparaissent en premier. À position égale, le lien créé en premier apparaît avant les autres.
+      label_fields:
+        title: Libellés du lien
+        hint: "Le libellé %{locale_key} est obligatoire. Il s’affiche si aucun libellé ne correspond à la langue du visiteur."
+        row: "Libellé %{number}"
+        locale: Code de langue
+        default_text: Libellé par défaut
+        text: Libellé traduit
+        remove: Supprimer ce libellé
+        add: Ajouter un libellé
       placements:
         menu: Menu
         footer: Pied de page

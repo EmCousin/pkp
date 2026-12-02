@@ -259,13 +259,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.index ["user_id"], name: "index_members_on_user_id"
   end
 
+  create_table "navigation_link_labels", force: :cascade do |t|
+    t.bigint "navigation_link_id", null: false
+    t.string "locale", null: false
+    t.string "text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "navigation_link_id, lower((locale)::text)", name: "index_navigation_link_labels_on_link_and_locale", unique: true
+  end
+
   create_table "navigation_links", force: :cascade do |t|
     t.bigint "platform_id", null: false
     t.string "placement", null: false
     t.string "audience", null: false
     t.integer "position", null: false
-    t.string "label_fr", null: false
-    t.string "label_en"
     t.string "url", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -383,6 +390,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   add_foreign_key "discovery_sessions", "courses"
   add_foreign_key "members", "platforms"
   add_foreign_key "members", "users"
+  add_foreign_key "navigation_link_labels", "navigation_links"
   add_foreign_key "navigation_links", "platforms"
   add_foreign_key "pricings", "categories"
   add_foreign_key "subscriptions", "discovery_sessions"

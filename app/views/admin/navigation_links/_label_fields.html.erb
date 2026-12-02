@@ -1,0 +1,29 @@
+<fieldset class="space-y-3 rounded-md border border-gray-200 p-4" aria-describedby="navigation-labels-hint">
+  <legend class="px-2 font-semibold text-gray-900"><%= t('.title') %></legend>
+  <p id="navigation-labels-hint" class="text-sm text-gray-600"><%= t('.hint', locale_key: I18n.default_locale) %></p>
+
+  <%= form.fields_for :labels do |fields| %>
+    <% label = fields.object %>
+    <fieldset class="grid items-end gap-3 border-t border-gray-200 pt-3 sm:grid-cols-[8rem_1fr]">
+      <legend class="sr-only"><%= t('.row', number: fields.index + 1) %></legend>
+      <div>
+        <%= fields.label :locale, t('.locale'), class: label_class %>
+        <%= fields.text_field :locale, class: field_class, readonly: label.persisted? || label.default_locale?,
+                              maxlength: 255, spellcheck: false, autocapitalize: "none", placeholder: "fr-CA" %>
+      </div>
+      <div>
+        <%= fields.label :text, label.default_locale? ? t('.default_text') : t('.text'), class: label_class %>
+        <%= fields.text_field :text, class: field_class, required: label.default_locale?, maxlength: 100 %>
+      </div>
+      <% unless label.default_locale? %>
+        <%= fields.label :_destroy, class: "#{label_class} sm:col-span-2" do %>
+          <%= fields.check_box :_destroy, checked: label.marked_for_destruction? %>
+          <%= t('.remove') %>
+        <% end %>
+      <% end %>
+    </fieldset>
+  <% end %>
+
+  <%= button_tag t('.add'), name: 'add_label', value: '1', formnovalidate: true, data: { turbo: false },
+                 class: "rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100" %>
+</fieldset>

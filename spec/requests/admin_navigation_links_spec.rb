@@ -8,12 +8,14 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
   let(:platform) { Platform.find_by!(domain: 'example.com') }
   let(:other_platform) { create(:platform) }
   let(:valid_params) do
-    { navigation_link: { label_fr: 'Agenda', label_en: 'Schedule', url: 'https://example.org/agenda',
+    { navigation_link: { labels_attributes: [{ locale: 'fr', text: 'Agenda' }, { locale: 'en', text: 'Schedule' }],
+                         url: 'https://example.org/agenda',
                          placement: 'menu', audience: 'signed_in', position: 2 } }
   end
 
-  def link_for(**attributes)
-    NavigationLink.create!({ platform:, label_fr: 'Lien', url: '/lien', position: 1 }.merge(attributes))
+  def link_for(text = 'Lien', **attributes)
+    defaults = { platform:, labels_attributes: [{ locale: 'fr', text: }], url: '/lien', position: 1 }
+    NavigationLink.create!(defaults.merge(attributes))
   end
 
   context 'when signed in as an admin' do # rubocop:disable Metrics/BlockLength
@@ -24,21 +26,22 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
         .to change { platform.navigation_links.count }.by(1)
 
       expect(response).to redirect_to(admin_navigation_links_path)
-      expect(platform.navigation_links.last).to have_attributes(
-        label_fr: 'Agenda', label_en: 'Schedule', url: 'https://example.org/agenda',
-        placement: 'menu', audience: 'signed_in', position: 2
-      )
+      link = platform.navigation_links.last
+      expect(link).to have_attributes(url: 'https://example.org/agenda', placement: 'menu', audience: 'signed_in', position: 2)
+      expect(link.labels.pluck(:locale, :text)).to contain_exactly(%w[fr Agenda], %w[en Schedule])
     end
 
     it 'lists, updates and deletes a link' do
-      link = link_for(label_fr: 'Ancien')
+      link = link_for('Ancien')
 
       get admin_navigation_links_path
       expect(response.parsed_body.text).to include('Ancien')
 
-      patch admin_navigation_link_path(link), params: { navigation_link: { label_fr: 'Nouveau', url: '/nouveau' } }
+      patch admin_navigation_link_path(link), params: {
+        navigation_link: { labels_attributes: [{ id: link.labels.first.id, text: 'Nouveau' }], url: '/nouveau' }
+      }
       expect(response).to redirect_to(admin_navigation_links_path)
-      expect(link.reload).to have_attributes(label_fr: 'Nouveau', url: '/nouveau')
+      expect(link.reload).to have_attributes(label: 'Nouveau', url: '/nouveau')
 
       expect { delete admin_navigation_link_path(link) }.to change(NavigationLink, :count).by(-1)
       expect(response).to redirect_to(admin_navigation_links_path)
@@ -56,8 +59,8 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
       end
     end
 
-    it 'rejects a blank French label, invalid enums and a non-positive position' do
-      bad = [{ label_fr: '' }, { placement: 'sidebar' }, { audience: 'robots' }, { position: 0 }]
+    it 'rejects a blank default label, invalid enums and a non-positive position' do
+      bad = [{ labels_attributes: [{ locale: 'fr', text: '' }] }, { placement: 'sidebar' }, { audience: 'robots' }, { position: 0 }]
 
       bad.each do |override|
         expect do
@@ -66,6 +69,33 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
 
         expect(response).to have_http_status(:unprocessable_content)
       end
+    end
+
+    it 'rejects unsupported locale key formats and duplicate locales regardless of case' do
+      [%w[en_US], %w[fr-CA FR-ca]].each do |locales|
+        labels = valid_params[:navigation_link][:labels_attributes].first(1)
+        labels += locales.map { |locale| { locale:, text: 'Translation' } }
+
+        expect do
+          post admin_navigation_links_path, params: { navigation_link: valid_params[:navigation_link].merge(labels_attributes: labels) }
+        end.not_to change(NavigationLink, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    it 'requires the configured default locale and prevents deleting its label' do
+      allow(I18n).to receive(:default_locale).and_return(:en)
+      labels = [{ locale: 'fr', text: 'Agenda' }]
+      expect do
+        post admin_navigation_links_path, params: { navigation_link: valid_params[:navigation_link].merge(labels_attributes: labels) }
+      end.not_to change(NavigationLink, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+
+      link = link_for(labels_attributes: [{ locale: 'en', text: 'Schedule' }])
+      expect do
+        patch admin_navigation_link_path(link), params: { navigation_link: { labels_attributes: [{ id: link.labels.first.id, _destroy: '1' }] } }
+      end.not_to(change { link.labels.reload.count })
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it 'keeps the stored link when an update is invalid' do
@@ -78,7 +108,7 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
     end
 
     it 'cannot see or change another platform link' do
-      foreign = NavigationLink.create!(platform: other_platform, label_fr: 'Étranger', url: '/x', position: 1)
+      foreign = link_for('Étranger', platform: other_platform, url: '/x')
 
       get admin_navigation_links_path
       expect(response.parsed_body.text).not_to include('Étranger')
@@ -86,12 +116,12 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
       get edit_admin_navigation_link_path(foreign)
       expect(response).to have_http_status(:not_found)
 
-      patch admin_navigation_link_path(foreign), params: { navigation_link: { label_fr: 'Piraté' } }
+      patch admin_navigation_link_path(foreign), params: { navigation_link: { url: '/pirate' } }
       expect(response).to have_http_status(:not_found)
 
       expect { delete admin_navigation_link_path(foreign) }.not_to change(NavigationLink, :count)
       expect(response).to have_http_status(:not_found)
-      expect(foreign.reload.label_fr).to eq('Étranger')
+      expect(foreign.reload.url).to eq('/x')
     end
   end
 
@@ -106,9 +136,9 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
         expect(response).not_to have_http_status(:ok)
 
         expect { post admin_navigation_links_path, params: valid_params }.not_to change(NavigationLink, :count)
-        patch admin_navigation_link_path(link), params: { navigation_link: { label_fr: 'Piraté' } }
+        patch admin_navigation_link_path(link), params: { navigation_link: { url: '/pirate' } }
         expect { delete admin_navigation_link_path(link) }.not_to change(NavigationLink, :count)
-        expect(link.reload.label_fr).to eq('Lien')
+        expect(link.reload.url).to eq('/lien')
         sign_out :user
       end
     end
@@ -126,12 +156,12 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
     end
 
     before do
-      link_for(label_fr: 'Menu deux', url: '/menu-2', position: 2)
-      link_for(label_fr: 'Menu un', url: '/menu-1', position: 1)
-      link_for(label_fr: 'Visiteur', url: '/visiteur', placement: 'menu', audience: 'signed_out')
-      link_for(label_fr: 'Membre', url: '/membre', placement: 'menu', audience: 'signed_in', position: 3)
-      link_for(label_fr: 'Pied', url: '/pied', placement: 'footer', position: 1)
-      NavigationLink.create!(platform: other_platform, label_fr: 'Étranger', url: '/etranger', position: 1)
+      link_for('Menu deux', url: '/menu-2', position: 2)
+      link_for('Menu un', url: '/menu-1', position: 1)
+      link_for('Visiteur', url: '/visiteur', placement: 'menu', audience: 'signed_out')
+      link_for('Membre', url: '/membre', placement: 'menu', audience: 'signed_in', position: 3)
+      link_for('Pied', url: '/pied', placement: 'footer', position: 1)
+      link_for('Étranger', platform: other_platform, url: '/etranger')
     end
 
     it 'shows everyone and signed-out links, in position order, to a visitor' do
@@ -154,8 +184,8 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
     end
 
     it 'shows the English label with I18n.with_locale and falls back to French' do
-      link_for(label_fr: 'Agenda', label_en: 'Schedule', url: '/agenda', position: 9)
-      link_for(label_fr: 'Sans anglais', label_en: nil, url: '/sans-anglais', position: 10)
+      link_for(url: '/agenda', position: 9, labels_attributes: valid_params[:navigation_link][:labels_attributes])
+      link_for('Sans anglais', url: '/sans-anglais', position: 10)
 
       I18n.with_locale(:en) { get new_user_session_path }
       texts = response.parsed_body.css('nav a').map { |link| link.text.strip }
@@ -164,6 +194,15 @@ describe 'Admin navigation links', type: :request do # rubocop:disable Metrics/B
 
       get new_user_session_path
       expect(response.parsed_body.css('nav a').map { |link| link.text.strip }).to include('Agenda')
+    end
+
+    it 'matches a regional locale and falls back directly to the configured default' do
+      allow(I18n).to receive(:default_locale).and_return(:en)
+      link = link_for(labels_attributes: [{ locale: 'en', text: 'Schedule' }, { locale: 'fr', text: 'Agenda' },
+                                          { locale: 'fr-CA', text: 'Horaire' }])
+
+      expect(link.label(:'fr-CA')).to eq('Horaire')
+      expect(link.label(:'fr-BE')).to eq('Schedule')
     end
   end
 end

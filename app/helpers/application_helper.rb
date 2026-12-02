@@ -12,6 +12,6 @@ module ApplicationHelper
   def visible_navigation_links
     return {} unless Current.platform
 
-    Current.platform.navigation_links.visible_to(signed_in: user_signed_in?).ordered.group_by(&:placement)
+    Current.platform.navigation_links.visible_to(signed_in: user_signed_in?).includes(:labels).ordered.group_by(&:placement)
   end
 end

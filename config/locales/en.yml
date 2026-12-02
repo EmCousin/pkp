@@ -132,6 +132,14 @@ en:
           attributes:
             url:
               invalid_destination: must be an HTTP or HTTPS address or a site path starting with /.
+            labels:
+              missing_default: must include a label for the default locale (%{locale_key}).
+              duplicate_locale: must contain no more than one label per locale.
+        navigation_link_label:
+          attributes:
+            locale:
+              invalid_tag: must be a locale code such as fr, en, or fr-CA.
+              fixed: cannot be changed. Remove the label and add a new one.
         camp:
           one: "Camp"
           other: "Camps"
@@ -243,8 +251,9 @@ en:
         other: "Course unavailability periods"
     attributes:
       navigation_link:
-        label_fr: French label
-        label_en: English label
+        labels: Labels
+        "labels.locale": Locale code
+        "labels.text": Label text
         url: Link address
         placement: Location
         audience: Visibility
@@ -667,9 +676,17 @@ en:
         title: Edit link
       form:
         back: Back to links
-        label_en_hint: Leave blank to use the French label.
         url_hint: "Enter a full address (https://…) or a path on this site (/…)."
         position_hint: Lower numbers appear first. Links with the same position appear in the order they were created.
+      label_fields:
+        title: Link labels
+        hint: "The %{locale_key} label is required. It appears when no label matches the visitor’s locale."
+        row: "Label %{number}"
+        locale: Locale code
+        default_text: Default label
+        text: Translated label
+        remove: Remove this label
+        add: Add a label
       placements:
         menu: Menu
         footer: Footer

@@ -24,7 +24,8 @@ platform.update!(
 
 { menu: :signed_in, footer: :everyone }.each do |placement, audience|
   platform.navigation_links.find_or_create_by!(placement:, url: 'https://www.parkourparis.fr/agenda') do |link|
-    link.assign_attributes(audience:, position: 1, label_fr: 'Agenda', label_en: 'Schedule')
+    link.assign_attributes(audience:, position: 1,
+                           labels_attributes: [{ locale: 'fr', text: 'Agenda' }, { locale: 'en', text: 'Schedule' }])
   end
 end
 

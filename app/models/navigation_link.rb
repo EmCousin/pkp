@@ -6,27 +6,37 @@ class NavigationLink < ApplicationRecord
   MAX_POSITION = 2_147_483_647
 
   belongs_to :platform
+  has_many :labels, class_name: 'NavigationLinkLabel', inverse_of: :navigation_link, dependent: :destroy
+  accepts_nested_attributes_for :labels, allow_destroy: true
 
   enum :placement, { menu: 'menu', footer: 'footer' }, default: :menu, validate: true
   enum :audience, { everyone: 'everyone', signed_in: 'signed_in', signed_out: 'signed_out' },
        default: :everyone, validate: true
 
-  normalizes :label_fr, :label_en, :url, with: ->(value) { value.strip }
+  normalizes :url, with: ->(value) { value.strip }
 
-  validates :label_fr, presence: true, length: { maximum: 100 }
-  validates :label_en, length: { maximum: 100 }, allow_blank: true
   validates :url, presence: true, length: { maximum: 2048 }
   validates :position, numericality: { only_integer: true, in: 1..MAX_POSITION }
   validate :validate_destination
+  validate :validate_labels
 
   scope :ordered, -> { order(:position, :id) }
   scope :visible_to, ->(signed_in:) { where(audience: [:everyone, signed_in ? :signed_in : :signed_out]) }
 
   def label(locale = I18n.locale)
-    locale.to_s == 'en' ? label_en.presence || label_fr : label_fr
+    labels.find { |label| label.locale&.casecmp?(locale.to_s) }&.text ||
+      labels.find(&:default_locale?)&.text
   end
 
   private
+
+  def validate_labels
+    active_labels = labels.reject(&:marked_for_destruction?)
+    errors.add(:labels, :missing_default, locale_key: I18n.default_locale) unless active_labels.any?(&:default_locale?)
+
+    locale_keys = active_labels.filter_map { |label| label.locale.presence&.downcase }
+    errors.add(:labels, :duplicate_locale) if locale_keys.uniq.size != locale_keys.size
+  end
 
   def validate_destination
     return if url.blank? || safe_destination?
