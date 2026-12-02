@@ -46,7 +46,6 @@ en:
       placeholder_customer_name: "The customer's name has not been completed yet; the invoice cannot be synced"
   defaults:
     added: "Added"
-    agenda: "Schedule"
     attach: "Attach"
     dismiss: "Close"
     close: "Close"
@@ -129,6 +128,18 @@ en:
         required: "is required"
         taken: "has already been taken"
       models:
+        "site_builder/navigation_link":
+          attributes:
+            url:
+              invalid_destination: must be an HTTP or HTTPS address or a site path starting with /.
+            navigation_link_labels:
+              missing_default: must include a label for the default locale (%{locale_key}).
+              duplicate_locale: must contain no more than one label per locale.
+        "site_builder/navigation_link_label":
+          attributes:
+            locale:
+              invalid_tag: must be a locale code such as fr, en, or fr-CA.
+              fixed: cannot be changed. Remove the label and add a new one.
         camp:
           one: "Camp"
           other: "Camps"
@@ -239,6 +250,15 @@ en:
         one: "Course unavailability period"
         other: "Course unavailability periods"
     attributes:
+      "site_builder/navigation_link":
+        navigation_link_labels: Labels
+        "navigation_link_labels.locale": Locale code
+        "navigation_link_labels.text": Label text
+        url: Link address
+        placement: Location
+        type: Location
+        audience: Visibility
+        position: Position
       user:
         first_name: "Account holder's first name"
         last_name: "Account holder's last name"
@@ -529,6 +549,8 @@ en:
         "The email address of your account (%{email}) blocks automatic emails from your service. This means you cannot receive confirmation emails or password reset instructions. We recommend using another email address in your account settings."
     navbar:
       admin: "Admin"
+      site_builder: Site builder
+      main_menu: Main menu
       coach: "Coach"
       members: "Members"
       courses: "Courses"
@@ -640,6 +662,44 @@ en:
         success: "Course unavailability period updated"
       destroy:
         success: "Course unavailability period deleted"
+    navigation_links:
+      index:
+        title: Site builder
+        description: "Manage custom menu and footer links for %{platform}."
+        new: Add a link
+        empty: No custom links.
+        details: "Position %{position} · %{audience}"
+        edit_link: "Edit the %{label} link"
+        delete_link: "Delete the %{label} link"
+      new:
+        title: Add a link
+      edit:
+        title: Edit link
+      form:
+        url_hint: "Enter a full address (https://…) or a path on this site (/…)."
+        position_hint: Lower numbers appear first. Links with the same position appear in the order they were created.
+      label_fields:
+        title: Link labels
+        hint: "The %{locale_key} label is required. It appears when no label matches the visitor’s locale."
+        row: "Label %{number}"
+        locale: Locale code
+        default_text: Default label
+        text: Translated label
+        remove: Remove this label
+        add: Add a label
+      placements:
+        menu: Menu
+        footer: Footer
+      audiences:
+        everyone: Everyone
+        signed_in: Signed-in users
+        signed_out: Signed-out visitors
+      create:
+        success: Link added.
+      update:
+        success: Link updated.
+      destroy:
+        success: Link deleted.
     platforms:
       edit:
         title: "Platform settings"

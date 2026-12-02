@@ -33,7 +33,7 @@ describe 'Accessibility foundations', type: :system do # rubocop:disable Metrics
     click_button 'Connexion'
 
     action = find('main summary', exact_text: 'Action')
-    find('nav summary', text: 'Open main menu').click
+    find('nav summary', text: 'Menu principal').click
     expect(page).to(have_selector('nav') { nav_at_center_of?(action) })
   ensure
     page.current_window.resize_to(*original_size) if original_size

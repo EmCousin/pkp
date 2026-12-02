@@ -4,6 +4,8 @@
   <span>
     <%= link_to "Mentions Légales et Conditions Générales d'Utilisation", legal_mentions_path, class: "text-amber-500 hover:text-amber-400", target: '_blank' %>
   </span>
-  <span class="hidden sm:inline" aria-hidden="true">|</span>
-  <%= link_to_public_agenda class: "text-amber-500 hover:text-amber-400" %>
+  <% footer_links.each do |link| %>
+    <span class="hidden sm:inline" aria-hidden="true">|</span>
+    <%= link_to link.label, link.url, class: "max-w-full break-words text-amber-500 hover:text-amber-400" %>
+  <% end %>
 </footer>

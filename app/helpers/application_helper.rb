@@ -9,7 +9,9 @@ module ApplicationHelper
     number_to_currency(number, unit: '€', separator: ',', format: '%n %u')
   end
 
-  def link_to_public_agenda(**html_options)
-    link_to t('defaults.agenda'), 'https://www.parkourparis.fr/agenda', **html_options
+  def visible_navigation_links
+    return {} unless Current.platform
+
+    Current.platform.navigation_links.visible_to(signed_in: user_signed_in?).includes(:navigation_link_labels).ordered.group_by(&:placement)
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_04_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -283,6 +283,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_120000) do
     t.check_constraint "starts_at <= ends_at", name: "pricings_starts_at_before_or_equal_ends_at"
   end
 
+  create_table "site_builder_navigation_link_labels", force: :cascade do |t|
+    t.bigint "navigation_link_id", null: false
+    t.string "locale", null: false
+    t.string "text", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "navigation_link_id, lower((locale)::text)", name: "index_navigation_link_labels_on_link_and_locale", unique: true
+  end
+
+  create_table "site_builder_navigation_links", force: :cascade do |t|
+    t.bigint "platform_id", null: false
+    t.string "type", null: false
+    t.string "audience", null: false
+    t.integer "position", null: false
+    t.string "url", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["platform_id", "type", "position"], name: "idx_on_platform_id_type_position_2f4aaad891"
+    t.check_constraint "\"position\" > 0", name: "navigation_links_positive_position"
+    t.check_constraint "audience::text = ANY (ARRAY['everyone'::character varying, 'signed_in'::character varying, 'signed_out'::character varying]::text[])", name: "navigation_links_valid_audience"
+  end
+
   create_table "subscriptions", force: :cascade do |t|
     t.enum "attendance_status", enum_type: "attendance_record_status"
     t.datetime "created_at", precision: nil, null: false
@@ -368,6 +390,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_04_120000) do
   add_foreign_key "members", "platforms"
   add_foreign_key "members", "users"
   add_foreign_key "pricings", "categories"
+  add_foreign_key "site_builder_navigation_link_labels", "site_builder_navigation_links", column: "navigation_link_id"
+  add_foreign_key "site_builder_navigation_links", "platforms"
   add_foreign_key "subscriptions", "discovery_sessions"
   add_foreign_key "subscriptions", "members"
   add_foreign_key "subscriptions", "subscriptions", column: "parent_subscription_id"

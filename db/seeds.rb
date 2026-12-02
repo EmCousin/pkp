@@ -22,6 +22,13 @@ platform.update!(
   medical_certificate_validity_seasons: 3
 )
 
+{ SiteBuilder::MenuLink => :signed_in, SiteBuilder::FooterLink => :everyone }.each do |model, audience|
+  model.find_or_create_by!(platform:, url: 'https://www.parkourparis.fr/agenda') do |link|
+    link.assign_attributes(audience:, position: 1,
+                           navigation_link_labels_attributes: [{ locale: 'fr', text: 'Agenda' }, { locale: 'en', text: 'Schedule' }])
+  end
+end
+
 user = User.new
 user.email = "monemail@mail.fr"
 user.first_name = "Maria"

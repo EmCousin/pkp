@@ -16,7 +16,6 @@ fr:
   defaults:
     action: Action
     added: "Ajouté"
-    agenda: "Agenda"
     archive: Archiver
     archived: Archivée
     are_you_sure: "Vous êtes sûr ?"
@@ -105,6 +104,18 @@ fr:
         taken: est dejà pris
         event_year_locked: ne peut pas changer de saison lorsque des inscriptions existent
       models:
+        "site_builder/navigation_link":
+          attributes:
+            url:
+              invalid_destination: doit être une adresse HTTP ou HTTPS ou un chemin du site commençant par /.
+            navigation_link_labels:
+              missing_default: doivent inclure un libellé dans la langue par défaut (%{locale_key}).
+              duplicate_locale: ne peuvent contenir qu’un libellé par code de langue.
+        "site_builder/navigation_link_label":
+          attributes:
+            locale:
+              invalid_tag: doit être un code de langue comme fr, en ou fr-CA.
+              fixed: ne peut pas être modifié. Supprimez le libellé et ajoutez-en un nouveau.
         camp:
           attributes:
             ends_at:
@@ -252,6 +263,15 @@ fr:
         one: Inscription
         other: Inscriptions
     attributes:
+      "site_builder/navigation_link":
+        navigation_link_labels: Les libellés
+        "navigation_link_labels.locale": Le code de langue
+        "navigation_link_labels.text": Le texte du libellé
+        url: Adresse du lien
+        placement: Emplacement
+        type: Emplacement
+        audience: Visibilité
+        position: Position
       camp:
         title: Titre
         description: Description
@@ -501,6 +521,44 @@ fr:
         success: Période d'indisponibilité mise à jour
       destroy:
         success: Période d'indisponibilité supprimée
+    navigation_links:
+      index:
+        title: Éditeur du site
+        description: "Gérez les liens personnalisés de %{platform} dans le menu et le pied de page."
+        new: Ajouter un lien
+        empty: Aucun lien personnalisé.
+        details: "Position %{position} · %{audience}"
+        edit_link: "Modifier le lien %{label}"
+        delete_link: "Supprimer le lien %{label}"
+      new:
+        title: Ajouter un lien
+      edit:
+        title: Modifier le lien
+      form:
+        url_hint: "Indiquez une adresse complète (https://…) ou un chemin du site (/…)."
+        position_hint: Les positions les plus basses apparaissent en premier. À position égale, le lien créé en premier apparaît avant les autres.
+      label_fields:
+        title: Libellés du lien
+        hint: "Le libellé %{locale_key} est obligatoire. Il s’affiche si aucun libellé ne correspond à la langue du visiteur."
+        row: "Libellé %{number}"
+        locale: Code de langue
+        default_text: Libellé par défaut
+        text: Libellé traduit
+        remove: Supprimer ce libellé
+        add: Ajouter un libellé
+      placements:
+        menu: Menu
+        footer: Pied de page
+      audiences:
+        everyone: Tout le monde
+        signed_in: Personnes connectées
+        signed_out: Personnes non connectées
+      create:
+        success: Lien ajouté.
+      update:
+        success: Lien modifié.
+      destroy:
+        success: Lien supprimé.
     platforms:
       edit:
         title: Configuration de la plateforme
@@ -1289,6 +1347,8 @@ fr:
         L'adresse email de votre compte (%{email}) bloque les emails automatiques provenant de votre service. Cela veut di\re que vous ne pouvez pas recevoir les emails de confirmation d'inscription ou encore de réinitialisation de votre mot de passe. Nous vous conseillons d'utiliser une autre adresse email en allant dans les paramètres de votre compte.
     navbar:
       admin: "Admin"
+      site_builder: Éditeur du site
+      main_menu: Menu principal
       coach: "Coach"
       members: "Membres"
       categories: "Catégories"
