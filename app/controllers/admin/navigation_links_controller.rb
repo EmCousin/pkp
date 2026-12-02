@@ -5,7 +5,7 @@ module Admin
     before_action :set_navigation_link, only: %i[edit update destroy]
 
     def index
-      @links_by_placement = Current.platform.navigation_links.includes(:navigation_link_labels).ordered.group_by(&:placement)
+      @navigation_links = Current.platform.navigation_links.includes(:navigation_link_labels).ordered
     end
 
     def new
@@ -37,6 +37,7 @@ module Admin
         return render :edit
       end
 
+      # Reload under the lock so locale validation sees labels saved by another editor.
       if @navigation_link.with_lock { @navigation_link.update(navigation_link_params) }
         redirect_to admin_navigation_links_path, notice: t('.success'), status: :see_other
       else
