@@ -1,37 +1,41 @@
-<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-  <div class="mb-6">
-    <h1 class="text-2xl font-bold text-gray-900"><%= t('.title') %></h1>
-    <p class="mt-2 text-sm text-gray-600"><%= t('.description', days: MemberAgenda::WINDOW_DAYS) %></p>
+<% content_for :title, t('.title') %>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <h1 class="text-center text-2xl sm:text-3xl font-bold mb-4 text-slate-800"><%= t('.title') %></h1>
+  <div class="border-b border-gray-200 mb-6"></div>
+
+  <div class="rounded-lg bg-white p-4 shadow-sm sm:p-6">
+    <p class="mb-6 text-sm text-gray-600"><%= t('.description', days: MemberAgenda::WINDOW_DAYS) %></p>
+    <% if @agenda.entries.any? %>
+      <ol class="space-y-3">
+        <% @agenda.entries.each do |entry| %>
+          <li class="rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <p class="min-w-0 break-words font-medium text-gray-900 <%= 'line-through' if entry.cancelled %>"><%= entry.title %></p>
+              <% if entry.cancelled %>
+                <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"><%= t('.cancelled') %></span>
+              <% elsif entry.camp? %>
+                <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700"><%= t('.camp') %></span>
+              <% end %>
+            </div>
+            <p class="mt-1 text-sm text-gray-600">
+              <% if entry.camp? %>
+                <%= t('.camp_dates', starts_on: l(entry.starts_on, format: '%-d %B %Y'), ends_on: l(entry.ends_on, format: '%-d %B %Y')) %>
+              <% else %>
+                <%= l(entry.starts_on, format: '%A %-d %B') %>
+              <% end %>
+              <% if @agenda.multiple_members? %>
+                · <%= entry.member.full_name %>
+              <% end %>
+            </p>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center font-medium text-gray-900"><%= t('.empty') %></p>
+    <% end %>
+
+    <p class="mt-6"><%= link_to t('defaults.back'), dashboard_path,
+        class: "inline-flex justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %></p>
   </div>
-
-  <% if @agenda.entries.any? %>
-    <ul class="divide-y divide-gray-200 rounded-lg bg-white shadow-sm">
-      <% @agenda.entries.each do |entry| %>
-        <li class="p-4">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <p class="font-medium text-gray-900 <%= 'line-through' if entry.cancelled %>"><%= entry.title %></p>
-            <% if entry.cancelled %>
-              <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"><%= t('.cancelled') %></span>
-            <% elsif entry.camp? %>
-              <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700"><%= t('.camp') %></span>
-            <% end %>
-          </div>
-          <p class="mt-1 text-sm text-gray-600">
-            <% if entry.camp? %>
-              <%= t('.camp_dates', starts_on: l(entry.starts_on, format: '%-d %B %Y'), ends_on: l(entry.ends_on, format: '%-d %B %Y')) %>
-            <% else %>
-              <%= l(entry.starts_on, format: '%A %-d %B') %>
-            <% end %>
-            <% if @agenda.multiple_members? %>
-              · <%= entry.member.full_name %>
-            <% end %>
-          </p>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <div class="rounded-lg bg-white p-8 text-center text-sm text-gray-600 shadow-sm"><%= t('.empty') %></div>
-  <% end %>
-
-  <p class="mt-6"><%= link_to t('defaults.back'), dashboard_path, class: "inline-block rounded-md bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100" %></p>
 </div>
