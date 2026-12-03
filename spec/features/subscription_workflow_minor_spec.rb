@@ -218,7 +218,7 @@ feature "Subscription Workflow", type: :feature do
 
     # Accept terms
     check "subscription_terms_accepted"
-    click_button 'Sauvegarder'
+    click_button 'Continuer'
 
     # After accepting terms, user is redirected to medical certificate page
     expect(page).to have_text('Pour valider votre inscription, vous devez avoir un certificat médical autorisant la pratique du Parkour délivré par un médecin.')
