@@ -1,20 +1,23 @@
 # frozen_string_literal: true
 
 class BackfillParkourParisTrainingSpotPlans < ActiveRecord::Migration[8.1]
-  INSERT_PLANS = <<~SQL.squish.freeze
+  COURSE_GROUPS = <<~SQL.squish.freeze
+    ('Adultes mixtes', 'Parkour Adults - Monday (19h00 - 20h30)', 1),
+    ('Adultes mixtes', 'Parkour Adults - Tuesday (19h00 - 20h30)', 2),
+    ('Adultes mixtes', 'Parkour Adults - Wednesday (19h00 - 20h30)', 3),
+    ('Adultes mixtes', 'Parkour Adults - Thursday (19h00 - 20h30)', 4),
+    ('Adultes mixtes', 'Parkour Adults - Friday (19h00 - 20h30)', 5),
+    ('Adultes féminins', 'Parkour Féminin - Lundi (19h00 - 20h30)', 1),
+    ('Ados', 'Parkour Ados - Mercredi (14h15 - 15h30)', 3),
+    ('Ados', 'Parkour Ados - Samedi A (14h15 - 15h30)', 6),
+    ('Ados', 'Parkour Ados - Samedi B (16h00 - 17h15)', 6),
+    ('Kidz et Santé', 'Parkour Kidz - Samedi (11h00 - 12h00)', 6),
+    ('Kidz et Santé', 'Parkour Santé - Samedi (9h30 - 10h45)', 6)
+  SQL
+
+  INSERT_PLANS_TEMPLATE = <<~SQL.squish.freeze
     WITH course_groups(group_name, title, weekday) AS (
-      VALUES
-        ('Adultes mixtes', 'Parkour Adults - Monday (19h00 - 20h30)', 1),
-        ('Adultes mixtes', 'Parkour Adults - Tuesday (19h00 - 20h30)', 2),
-        ('Adultes mixtes', 'Parkour Adults - Wednesday (19h00 - 20h30)', 3),
-        ('Adultes mixtes', 'Parkour Adults - Thursday (19h00 - 20h30)', 4),
-        ('Adultes mixtes', 'Parkour Adults - Friday (19h00 - 20h30)', 5),
-        ('Adultes féminins', 'Parkour Féminin - Lundi (19h00 - 20h30)', 1),
-        ('Ados', 'Parkour Ados - Mercredi (14h15 - 15h30)', 3),
-        ('Ados', 'Parkour Ados - Samedi A (14h15 - 15h30)', 6),
-        ('Ados', 'Parkour Ados - Samedi B (16h00 - 17h15)', 6),
-        ('Kidz et Santé', 'Parkour Kidz - Samedi (11h00 - 12h00)', 6),
-        ('Kidz et Santé', 'Parkour Santé - Samedi (9h30 - 10h45)', 6)
+      VALUES %<course_groups>s
     ), cycles(starts_on, ados_ends_on, ends_on, spot) AS (
       VALUES
         (DATE '2026-09-07', DATE '2026-10-18', DATE '2026-10-18', 'bercy'),
@@ -69,7 +72,7 @@ class BackfillParkourParisTrainingSpotPlans < ActiveRecord::Migration[8.1]
   SQL
 
   def up
-    execute INSERT_PLANS
+    execute format(INSERT_PLANS_TEMPLATE, course_groups: COURSE_GROUPS)
   end
 
   def down
