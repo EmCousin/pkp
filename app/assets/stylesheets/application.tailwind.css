@@ -132,7 +132,12 @@ body::before {
   }
 
   .choice-list {
-    @apply divide-y divide-line overflow-hidden rounded-xl border-[1.5px] border-line bg-white;
+    @apply overflow-hidden rounded-xl border-[1.5px] border-line bg-white;
+  }
+
+  /* Sibling selector, not divide-y: Rails puts a hidden input before the first choice. */
+  .choice + .choice {
+    @apply border-t border-line;
   }
 
   .choice {
