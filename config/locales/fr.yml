@@ -1311,7 +1311,26 @@ fr:
         cancelled: Annulé
         camp: Stage
         date_range: "Du %{starts_on} au %{ends_on}"
-        empty: Aucun cours ni stage à venir.
+        empty: Aucun cours ni stage ce mois-ci.
+        previous_month: Mois précédent
+        current_month: Mois en cours
+        next_month: Mois suivant
+        month_navigation: Navigation par mois
+        past_notice: Les dates passées sont reconstituées à partir des inscriptions actuelles. Elles ne constituent pas un historique de présence.
+        details:
+          one: "Détails · %{count} membre"
+          other: "Détails · %{count} membres"
+    agenda_entries:
+      show:
+        date: Date
+        status: Statut
+        status_course: Cours
+        status_camp: Stage
+        description: Description
+        members:
+          one: Membre
+          other: Membres
+        back: Retour à mon agenda
     vacations:
       show:
         i_am_alumni: Je suis un·e ancien·ne élève

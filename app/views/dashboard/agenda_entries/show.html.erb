@@ -1,0 +1,50 @@
+<% content_for :title, @entry.title %>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <h1 class="text-center text-2xl sm:text-3xl font-bold mb-4 text-slate-800"><%= @entry.title %></h1>
+  <div class="border-b border-gray-200 mb-6"></div>
+
+  <div class="rounded-lg bg-white p-4 shadow-sm sm:p-6">
+    <dl class="space-y-3 text-sm text-gray-900">
+      <div>
+        <dt class="font-semibold"><%= t('.date') %></dt>
+        <dd>
+          <% if @entry.camp? %>
+            <%= t('dashboard.agendas.show.date_range', starts_on: l(@entry.starts_on, format: '%-d %B %Y'), ends_on: l(@entry.ends_on, format: '%-d %B %Y')) %>
+          <% else %>
+            <%= l(@entry.starts_on, format: '%A %-d %B %Y') %>
+          <% end %>
+        </dd>
+      </div>
+      <div>
+        <dt class="font-semibold"><%= t('.status') %></dt>
+        <dd><%= @entry.cancelled ? t('dashboard.agendas.show.cancelled') : t(".status_#{@entry.kind}") %></dd>
+      </div>
+      <% if @entry.course? && @entry.source.description.present? %>
+        <div>
+          <dt class="font-semibold"><%= t('.description') %></dt>
+          <dd><%= @entry.source.description %></dd>
+        </div>
+      <% end %>
+      <div>
+        <dt class="font-semibold"><%= t('.members', count: @entry.members.size) %></dt>
+        <dd>
+          <ul class="mt-2 space-y-2">
+            <% @entry.members.each do |member| %>
+              <li class="flex items-center gap-2">
+                <%= render 'dashboard/agendas/member_badge', member: %>
+                <span aria-hidden="true"><%= member.full_name %></span>
+              </li>
+            <% end %>
+          </ul>
+        </dd>
+      </div>
+    </dl>
+    <% if @entry.course? && @entry.starts_on < @agenda.today %>
+      <p class="mt-4 text-xs text-gray-500"><%= t('dashboard.agendas.show.past_notice') %></p>
+    <% end %>
+
+    <p class="mt-6"><%= link_to t('.back'), dashboard_agenda_path(month: MemberAgenda.month_param(@month)),
+        class: "inline-flex justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %></p>
+  </div>
+</div>

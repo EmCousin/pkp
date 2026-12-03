@@ -1,13 +1,22 @@
 <% content_for :title, t('.title') %>
 
+<% nav_link_class = 'rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50' %>
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-  <h1 class="text-center text-2xl sm:text-3xl font-bold mb-4 text-slate-800"><%= t('.title') %></h1>
-  <div class="border-b border-gray-200 mb-6"></div>
-
   <div class="rounded-lg bg-white p-4 shadow-sm sm:p-6">
-    <p id="agenda-period" class="mb-4 font-semibold text-gray-900">
-      <%= t('.date_range', starts_on: l(@agenda.today, format: :long), ends_on: l(@agenda.window.end, format: :long)) %>
-    </p>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+      <h1 class="text-2xl font-bold text-slate-800 sm:text-3xl"><%= t('.title') %></h1>
+      <nav aria-label="<%= t('.month_navigation') %>" class="flex flex-wrap items-center gap-2">
+        <%= link_to t('.previous_month'), dashboard_agenda_path(month: MemberAgenda.month_param(@agenda.prev_month)), rel: 'prev', class: nav_link_class %>
+        <% unless @agenda.current_month? %>
+          <%= link_to t('.current_month'), dashboard_agenda_path, class: nav_link_class %>
+        <% end %>
+        <%= link_to t('.next_month'), dashboard_agenda_path(month: MemberAgenda.month_param(@agenda.next_month)), rel: 'next', class: nav_link_class %>
+      </nav>
+    </div>
+    <h2 id="agenda-period" class="mb-4 font-semibold capitalize text-gray-900"><%= l(@agenda.month, format: '%B %Y') %></h2>
+    <% if @agenda.month.before?(@agenda.today.beginning_of_month) %>
+      <p class="mb-4 text-sm text-gray-600"><%= t('.past_notice') %></p>
+    <% end %>
     <% if @agenda.entries.any? %>
       <table aria-labelledby="agenda-period" class="block w-full md:table md:table-fixed md:border-collapse">
         <thead class="hidden md:table-header-group">
@@ -35,7 +44,7 @@
                     <% end %>
                     <% if entries.any? %>
                       <ul class="mt-2 space-y-1.5">
-                        <%= render partial: 'entry', collection: entries, locals: { show_member: @agenda.members.many?, date: } %>
+                        <%= render partial: 'entry', collection: entries, locals: { date: } %>
                       </ul>
                     <% end %>
                   </td>

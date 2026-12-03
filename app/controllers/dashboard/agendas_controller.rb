@@ -3,10 +3,8 @@
 module Dashboard
   class AgendasController < DashboardController
     def show
-      members = current_user.members.active.where(platform: Current.platform)
-      subscriptions = Subscription.confirmed.where(member: members)
-                                  .includes(:member, :camp, courses: :course_unavailability_periods)
-      @agenda = MemberAgenda.new(members:, subscriptions:)
+      @agenda = MemberAgenda.for(user: current_user, platform: Current.platform,
+                                 month: MemberAgenda.parse_month(params[:month]))
     end
   end
 end

@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-# rubocop:disable-next Metrics/BlockLength
+# rubocop:disable-next Rails/Pluck, Metrics/BlockLength
 describe 'Dashboard agenda', type: :request do
   include Devise::Test::IntegrationHelpers
   include ActiveSupport::Testing::TimeHelpers
@@ -28,7 +28,12 @@ describe 'Dashboard agenda', type: :request do
   end
 
   def occurrences(label)
-    response.body.scan(label).size
+    response.parsed_body.css('li a').count { |card| card.text.include?(label) }
+  end
+
+  def agenda_at(date = today, **params, &)
+    travel_to(date) { get dashboard_agenda_path(**params) }
+    yield if block_given?
   end
 
   before { sign_in user }
@@ -45,10 +50,10 @@ describe 'Dashboard agenda', type: :request do
     travel_to(today) { get dashboard_agenda_path }
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include('Aucun cours ni stage à venir.')
+    expect(response.body).to include('Aucun cours ni stage ce mois-ci.')
   end
 
-  it 'lists weekly courses chronologically over the next 30 days' do
+  it 'lists the weekly courses of the current month chronologically' do
     thursday_course = create(:course, category:, title: 'Adultes jeudi 20h', weekday: :jeudi)
     subscribe(member, wednesday_course, thursday_course)
 
@@ -57,7 +62,7 @@ describe 'Dashboard agenda', type: :request do
     expect(occurrences('Adultes mercredi 19h')).to eq(5) # Dec 2, 9, 16, 23, 30
     expect(occurrences('Adultes jeudi 20h')).to eq(5) # Dec 3, 10, 17, 24, 31
     expect(response.body).to include('mercredi 2 décembre', 'jeudi 31 décembre')
-    expect(response.body).not_to include('janvier')
+    expect(response.parsed_body.css('time').map { |time| time['datetime'] }).to all(start_with('2026-12'))
     first_wednesday = response.body.index('mercredi 2 décembre')
     first_thursday = response.body.index('jeudi 3 décembre')
     second_wednesday = response.body.index('mercredi 9 décembre')
@@ -92,11 +97,11 @@ describe 'Dashboard agenda', type: :request do
     expect(response.body).not_to include('Cours en attente', 'Cours archivé', 'Cours inactif')
   end
 
-  it 'attributes entries to each member only for family accounts' do
+  it 'attributes entries to each member for individual and family accounts' do
     subscribe(member, wednesday_course)
 
     travel_to(today) { get dashboard_agenda_path }
-    expect(response.body).not_to include('Clarence Asselin')
+    expect(response.body).to include('title="Clarence Asselin"')
 
     child = create(:member, user:, first_name: 'Mika', last_name: 'Dupont')
     subscribe(child, create(:course, category:, title: 'Kidz samedi 10h', weekday: :samedi))
@@ -168,9 +173,9 @@ describe 'Dashboard agenda', type: :request do
     end
 
     it 'matches the season by occurrence date' do
-      travel_to(Time.zone.local(2027, 8, 25, 12)) { get dashboard_agenda_path }
+      agenda_at(Time.zone.local(2027, 8, 25, 12), month: '2027-09')
 
-      expect(occurrences('mercredi 1 septembre')).to eq(1)
+      expect(response.body.scan('mercredi 1 septembre').size).to eq(1)
       expect(response.body).to include('Mika Dupont')
       expect(response.body).not_to include('Clarence Asselin')
     end
@@ -197,6 +202,235 @@ describe 'Dashboard agenda', type: :request do
     expect(calendar.css('th').map(&:text)).to eq(%w[lun mar mer jeu ven sam dim])
     occupied_dates = calendar.css('td').select { |cell| cell.text.include?(camp.title) }
     expect(occupied_dates.map { |cell| cell.at_css('time')['datetime'] }).to eq(%w[2026-12-04 2026-12-05 2026-12-06])
+  end
+
+  describe 'month navigation' do
+    it 'links to the previous, current and next month' do
+      agenda_at(today, month: '2026-10')
+
+      expect(response.parsed_body.at_css('h2#agenda-period').text.strip).to eq('octobre 2026')
+      links = response.parsed_body.css('nav[aria-label="Navigation par mois"] a').to_h { |link| [link.text, link['href']] }
+      expect(links).to eq('Mois précédent' => '/dashboard/agenda?month=2026-09',
+                          'Mois en cours' => '/dashboard/agenda',
+                          'Mois suivant' => '/dashboard/agenda?month=2026-11')
+    end
+
+    it 'hides the current month link on the current month' do
+      agenda_at
+
+      expect(response.body).not_to include('Mois en cours')
+      expect(response.body).to include('month=2026-11', 'month=2027-01')
+    end
+
+    it 'navigates empty past and future months without error' do
+      agenda_at(today, month: '1999-03')
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Aucun cours ni stage ce mois-ci.')
+
+      agenda_at(today, month: '2040-12')
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Aucun cours ni stage ce mois-ci.')
+    end
+
+    it 'falls back to the current month for an invalid month' do
+      agenda_at(today, month: 'nonsense')
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.at_css('h2#agenda-period').text.strip).to eq('décembre 2026')
+    end
+
+    it 'shows past months from current registrations with a reconstruction notice' do
+      subscribe(member, wednesday_course)
+
+      agenda_at(today, month: '2026-11')
+
+      expect(occurrences('Adultes mercredi 19h')).to eq(4) # Nov 4, 11, 18, 25
+      expect(response.body).to include('reconstituées à partir des inscriptions actuelles')
+    end
+
+    it 'shows future months' do
+      subscribe(member, wednesday_course)
+
+      agenda_at(today, month: '2027-03')
+
+      expect(occurrences('Adultes mercredi 19h')).to eq(5) # Mar 3, 10, 17, 24, 31
+    end
+
+    it 'keeps past dates of a now inactive course but not its upcoming ones' do
+      inactive = create(:course, category:, title: 'Cours inactif', weekday: :mercredi, active: false)
+      subscribe(member, inactive)
+
+      agenda_at
+      expect(occurrences('Cours inactif')).to eq(0)
+
+      agenda_at(today, month: '2026-11')
+      expect(occurrences('Cours inactif')).to eq(4)
+    end
+
+    it 'places camps spanning two months in both of them' do
+      camp = create(:camp, title: 'Stage à cheval', starts_at: Date.new(2026, 11, 30), ends_at: Date.new(2026, 12, 2))
+      register_camp(member, camp)
+
+      agenda_at(today, month: '2026-11')
+      expect(occurrences('Stage à cheval')).to eq(1)
+      agenda_at(today, month: '2026-12')
+      expect(occurrences('Stage à cheval')).to eq(2)
+    end
+  end
+
+  describe 'grouping' do
+    let(:child) { create(:member, user:, first_name: 'Mika', last_name: 'Dupont') }
+
+    it 'merges members of the same course occurrence into one card with a member count' do
+      subscribe(member, wednesday_course)
+      subscribe(child, wednesday_course)
+
+      agenda_at
+
+      cards = response.parsed_body.css('li a').select { |card| card.text.include?('Adultes mercredi 19h') }
+      expect(cards.size).to eq(5)
+      expect(cards.first.text).to include('Clarence Asselin', 'Mika Dupont', 'Détails · 2 membres')
+      expect(cards.first['href']).to eq(dashboard_agenda_entry_path(date: '2026-12-02', kind: 'course',
+                                                                    source_id: wednesday_course.id, month: '2026-12'))
+    end
+
+    it 'does not merge distinct courses sharing a title' do
+      twin = create(:course, category:, title: wednesday_course.title, weekday: :mercredi)
+      subscribe(member, wednesday_course)
+      subscribe(child, twin)
+
+      agenda_at
+
+      expect(occurrences('Adultes mercredi 19h')).to eq(10)
+    end
+
+    it 'merges members of the same camp and counts a member once' do
+      camp = create(:camp, title: 'Stage commun', starts_at: Date.new(2026, 12, 20), ends_at: Date.new(2026, 12, 21))
+      annual = subscribe(member, wednesday_course)
+      register_camp(member, camp, parent: annual)
+      register_camp(child, camp)
+      CampsSubscription.new(camp:, subscription: annual).save!(validate: false)
+
+      agenda_at
+
+      cards = response.parsed_body.css('li a').select { |card| card.text.include?('Stage commun') }
+      expect(cards.size).to eq(2) # Dec 20 and Dec 21
+      expect(cards.first.text).to include('Détails · 2 membres')
+    end
+
+    it 'exposes member names through a title and screen reader text' do
+      subscribe(member, wednesday_course)
+      subscribe(child, wednesday_course)
+
+      agenda_at
+
+      badges = response.parsed_body.css('li a span[title]')
+      expect(badges.map { |badge| badge['title'] }.uniq).to contain_exactly('Clarence Asselin', 'Mika Dupont')
+      expect(badges.first.at_css('.sr-only').text).to eq(badges.first['title'])
+    end
+  end
+
+  describe 'entry details' do
+    let(:child) { create(:member, user:, first_name: 'Mika', last_name: 'Dupont') }
+
+    def entry_path(date, kind, source, **params)
+      dashboard_agenda_entry_path(date:, kind:, source_id: source.id, **params)
+    end
+
+    it 'shows the date, members and a link back to the selected month' do
+      wednesday_course.update!(description: 'Salle du fond')
+      subscribe(member, wednesday_course)
+      subscribe(child, wednesday_course)
+
+      travel_to(today) { get entry_path('2026-12-09', 'course', wednesday_course, month: '2026-12') }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Adultes mercredi 19h', 'mercredi 9 décembre 2026', 'Salle du fond',
+                                       'Clarence Asselin', 'Mika Dupont')
+      back = response.parsed_body.at_css('a[href^="/dashboard/agenda?"]')
+      expect(back['href']).to eq('/dashboard/agenda?month=2026-12')
+    end
+
+    it 'defaults the back link to the month of the date' do
+      subscribe(member, wednesday_course)
+
+      travel_to(today) { get entry_path('2026-11-11', 'course', wednesday_course) }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.at_css('a[href="/dashboard/agenda?month=2026-11"]')).to be_present
+      expect(response.body).to include('reconstituées à partir des inscriptions actuelles')
+    end
+
+    it 'shows a cancelled occurrence as cancelled' do
+      subscribe(member, wednesday_course)
+      create(:course_unavailability_period, platform: member.platform, courses: [wednesday_course],
+                                            starts_on: Date.new(2026, 12, 9), ends_on: Date.new(2026, 12, 9))
+
+      travel_to(today) { get entry_path('2026-12-09', 'course', wednesday_course) }
+
+      expect(response.body).to include('Annulé')
+    end
+
+    it 'shows a camp with its date range' do
+      camp = create(:camp, title: 'Stage de Noël', starts_at: Date.new(2026, 12, 20), ends_at: Date.new(2026, 12, 24))
+      register_camp(member, camp)
+
+      travel_to(today) { get entry_path('2026-12-20', 'camp', camp) }
+
+      expect(response.body).to include('Stage de Noël', 'Du 20 décembre 2026 au 24 décembre 2026')
+    end
+
+    context 'when the entry is not part of the member projection' do
+      let(:other_platform) { create(:platform) }
+      let(:other_course) do
+        create(:course, category: create(:category, platform: other_platform, title: 'Autre catégorie'), weekday: :mercredi)
+      end
+
+      before do
+        subscribe(member, wednesday_course)
+        subscribe(create(:member, user:, platform: other_platform), other_course)
+      end
+
+      it 'returns 404 for a course of another platform' do
+        travel_to(today) { get entry_path('2026-12-09', 'course', other_course) }
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'returns 404 for a date the course does not run' do
+        travel_to(today) { get entry_path('2026-12-10', 'course', wednesday_course) }
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'returns 404 for an invalid date' do
+        travel_to(today) { get entry_path('2026-02-30', 'course', wednesday_course) }
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'returns 404 for the wrong kind' do
+        travel_to(today) { get entry_path('2026-12-09', 'camp', wednesday_course) }
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    it 'does not leak a course of another account' do
+      subscribe(create(:member, first_name: 'Stranger'), wednesday_course)
+
+      travel_to(today) { get entry_path('2026-12-09', 'course', wednesday_course) }
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it 'requires authentication' do
+      sign_out user
+
+      get entry_path('2026-12-09', 'course', wednesday_course)
+
+      expect(response).to have_http_status(:found)
+    end
   end
 
   it 'links to the agenda from the dashboard' do

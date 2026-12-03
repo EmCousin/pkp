@@ -756,7 +756,26 @@ en:
         cancelled: Cancelled
         camp: Camp
         date_range: "From %{starts_on} to %{ends_on}"
-        empty: No upcoming classes or camps.
+        empty: No classes or camps this month.
+        previous_month: Previous month
+        current_month: Current month
+        next_month: Next month
+        month_navigation: Month navigation
+        past_notice: Past dates are rebuilt from current registrations. They do not record attendance.
+        details:
+          one: "Details · %{count} member"
+          other: "Details · %{count} members"
+    agenda_entries:
+      show:
+        date: Date
+        status: Status
+        status_course: Class
+        status_camp: Camp
+        description: Description
+        members:
+          one: Member
+          other: Members
+        back: Back to my schedule
     subscription:
       medical_certificate_from_season: "Valid certificate uploaded in %{season}"
     camps:
