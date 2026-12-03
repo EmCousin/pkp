@@ -1,0 +1,13 @@
+<%# locals: (title:, eyebrow: nil, lead: nil, steps: nil) -%>
+<header class="mb-4">
+  <% if eyebrow %>
+    <p class="eyebrow"><%= eyebrow %></p>
+  <% end %>
+  <h1 class="page-title"><%= title %></h1>
+  <% if lead %>
+    <p class="page-lead"><%= lead %></p>
+  <% end %>
+  <% if steps %>
+    <%= steps_tag(**steps) %>
+  <% end %>
+</header>

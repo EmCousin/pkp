@@ -167,6 +167,8 @@ Rails.application.routes.draw do
 
   resources :legal_mentions, only: %i[index]
 
+  resource :design, controller: :design, only: :show if Rails.env.local?
+
   devise_scope :user do
     root to: "devise/sessions#new"
   end

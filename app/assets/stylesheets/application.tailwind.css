@@ -2,12 +2,202 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Barlow, SIL Open Font License, see app/assets/fonts/OFL-Barlow.txt */
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./barlow-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./barlow-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./barlow-600.woff2") format("woff2");
+}
+
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   background: url("./pkp.webp") center / cover no-repeat;
+}
+
+/*
+  Shared components. app/views/design/show.html.erb renders each one.
+  Orange (brand) marks the next action, progress, and selection. Text in orange uses brand-ink.
+  Focus rings use brand-ink because brand on white is 2.5:1, under the 3:1 minimum.
+*/
+@layer components {
+  .focus-ring {
+    @apply focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-ink;
+  }
+
+  .btn {
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] border-transparent px-5 py-3 text-base font-semibold leading-tight no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-ink hover:bg-brand-hover;
+  }
+
+  .btn-secondary {
+    @apply border-control bg-white text-ink hover:bg-canvas;
+  }
+
+  .btn-danger {
+    @apply border-danger bg-white text-danger hover:bg-danger-soft;
+  }
+
+  .btn-block {
+    @apply flex w-full;
+  }
+
+  .link {
+    @apply focus-ring rounded-sm font-medium text-brand-ink underline underline-offset-2 hover:text-ink;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-white p-4 sm:p-6;
+  }
+
+  .eyebrow {
+    @apply text-[13px] font-semibold uppercase tracking-[0.08em] text-brand-ink;
+  }
+
+  .page-title {
+    @apply text-2xl font-semibold leading-tight text-ink sm:text-3xl;
+  }
+
+  .page-lead {
+    @apply mt-1 text-base text-muted;
+  }
+
+  .steps {
+    @apply mt-4 flex gap-1.5;
+  }
+
+  .step {
+    @apply h-1 flex-1 rounded-full bg-line;
+  }
+
+  .step-done {
+    @apply bg-brand;
+  }
+
+  .field {
+    @apply mb-5 block;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[15px] font-semibold text-ink;
+  }
+
+  .hint {
+    @apply mt-1.5 block text-sm text-muted;
+  }
+
+  .field-error {
+    @apply mt-1.5 list-disc pl-5 text-sm font-medium text-danger;
+  }
+
+  .input {
+    @apply block w-full rounded-lg border-[1.5px] border-control bg-white px-3.5 py-3 text-base text-ink placeholder:text-muted focus:border-ink focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-brand-ink disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted;
+  }
+
+  .field_with_errors > .input {
+    @apply border-danger;
+  }
+
+  select.input {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23605E5E' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-position: right 0.875rem center;
+  }
+
+  .checkbox {
+    @apply focus-ring mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-ink disabled:cursor-not-allowed;
+  }
+
+  .choice-list {
+    @apply divide-y divide-line overflow-hidden rounded-xl border-[1.5px] border-line bg-white;
+  }
+
+  .choice {
+    @apply flex cursor-pointer items-start gap-3 p-3.5 has-[:checked]:bg-brand-soft has-[:disabled]:cursor-not-allowed has-[:disabled]:text-control;
+  }
+
+  .choice-title {
+    @apply block font-semibold;
+  }
+
+  .choice-meta {
+    @apply block text-sm text-muted;
+  }
+
+  .choice:has(:disabled) .choice-meta {
+    @apply text-control;
+  }
+
+  .alert {
+    @apply flex gap-3 rounded-xl border px-4 py-3 text-[15px];
+  }
+
+  .alert-title {
+    @apply block font-semibold;
+  }
+
+  .alert-info {
+    @apply border-line bg-white text-ink;
+  }
+
+  .alert-success {
+    @apply border-success/30 bg-success-soft text-success;
+  }
+
+  .alert-warning {
+    @apply border-warning/30 bg-warning-soft text-warning;
+  }
+
+  .alert-danger {
+    @apply border-danger-line bg-danger-soft text-danger;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold;
+  }
+
+  .badge-neutral {
+    @apply bg-[#EFEDE9] text-muted;
+  }
+
+  .badge-brand {
+    @apply bg-brand-soft text-brand-ink;
+  }
+
+  .badge-success {
+    @apply bg-success-soft text-success;
+  }
+
+  .badge-warning {
+    @apply bg-warning-soft text-warning;
+  }
+
+  .badge-danger {
+    @apply bg-danger-soft text-danger;
+  }
 }
 
 /* PAGY */

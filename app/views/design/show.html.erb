@@ -1,0 +1,119 @@
+<% content_for :title, 'Composants' %>
+
+<div class="font-brand rounded-2xl bg-canvas px-4 py-6 text-ink sm:px-8">
+  <%= render 'shared/page_header',
+             eyebrow: 'Inscription 2026–2027',
+             title: 'Choisissez vos cours',
+             lead: 'Vous pourrez modifier ce choix avant le paiement.',
+             steps: { current: 1, total: 4, label: 'Cours' } %>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <section class="card" aria-labelledby="design-form">
+      <h2 id="design-form" class="mb-4 text-lg font-semibold">Formulaire</h2>
+
+      <%= form_with model: @subscription, url: design_path, method: :get do |f| %>
+        <div class="field">
+          <%= label_tag :design_member, 'Membre', class: 'label' %>
+          <%= select_tag :design_member, options_for_select(['Léa Martin', 'Noé Martin']), class: 'input' %>
+        </div>
+
+        <div class="field">
+          <%= label_tag :design_email, 'E-mail', class: 'label' %>
+          <%= email_field_tag :design_email, nil, class: 'input', placeholder: 'nom@exemple.fr', aria: { describedby: 'design_email_hint' } %>
+          <span id="design_email_hint" class="hint">Nous y envoyons la confirmation d'inscription.</span>
+        </div>
+
+        <%= alert_tag(tone: :danger, title: 'Choisissez au moins un cours') { 'Cochez un créneau pour continuer.' } %>
+
+        <fieldset class="field mt-5">
+          <legend class="label">Cours</legend>
+          <div class="choice-list">
+            <label class="choice">
+              <%= check_box_tag 'design_courses[]', 'bercy', true, id: 'design_course_bercy', class: 'checkbox' %>
+              <span>
+                <span class="choice-title">Mercredi 14 h · Bercy</span>
+                <span class="choice-meta">4 places restantes</span>
+              </span>
+            </label>
+            <label class="choice">
+              <%= check_box_tag 'design_courses[]', 'austerlitz', false, id: 'design_course_austerlitz', class: 'checkbox' %>
+              <span>
+                <span class="choice-title">Samedi 10 h · Austerlitz</span>
+                <span class="choice-meta">9 places restantes</span>
+              </span>
+            </label>
+            <label class="choice">
+              <%= check_box_tag 'design_courses[]', 'olympiades', false, id: 'design_course_olympiades', class: 'checkbox', disabled: true %>
+              <span>
+                <span class="choice-title">Samedi 14 h · Olympiades <%= badge_tag 'Complet', tone: :danger %></span>
+                <span class="choice-meta">Liste d'attente fermée</span>
+              </span>
+            </label>
+          </div>
+          <%= f.error_for :courses %>
+        </fieldset>
+
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <%= link_to 'Retour', design_path, class: 'btn btn-secondary' %>
+          <%= f.submit 'Continuer', name: nil, class: 'btn btn-primary' %>
+        </div>
+      <% end %>
+    </section>
+
+    <div class="space-y-6">
+      <section class="card" aria-labelledby="design-buttons">
+        <h2 id="design-buttons" class="mb-4 text-lg font-semibold">Boutons et liens</h2>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="btn btn-primary">Payer 320 €</button>
+          <button type="button" class="btn btn-secondary">Modifier</button>
+          <button type="button" class="btn btn-danger">Annuler l'inscription</button>
+          <button type="button" class="btn btn-primary" disabled>Indisponible</button>
+          <%= link_to 'Voir le règlement intérieur', design_path, class: 'link' %>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="design-status">
+        <h2 id="design-status" class="mb-4 text-lg font-semibold">Statuts</h2>
+        <div class="flex flex-wrap gap-2">
+          <%= badge_tag 'Payée', tone: :success %>
+          <%= badge_tag 'Paiement en attente', tone: :warning %>
+          <%= badge_tag 'Certificat manquant', tone: :danger %>
+          <%= badge_tag 'Nouveau', tone: :brand %>
+          <%= badge_tag 'Annulée' %>
+        </div>
+      </section>
+
+      <section class="card space-y-3" aria-labelledby="design-alerts">
+        <h2 id="design-alerts" class="text-lg font-semibold">Messages</h2>
+        <%= alert_tag(title: 'Reprise des cours le 7 septembre') { 'Les horaires sont dans votre agenda.' } %>
+        <%= alert_tag(tone: :success, title: 'Inscription confirmée') { 'Un e-mail récapitulatif vous a été envoyé.' } %>
+        <%= alert_tag(tone: :warning, title: 'Certificat médical à fournir') { 'Vous pouvez le déposer jusqu’au 30 septembre.' } %>
+      </section>
+    </div>
+  </div>
+
+  <section class="mt-6" aria-labelledby="design-palette">
+    <h2 id="design-palette" class="text-lg font-semibold">Palette</h2>
+    <p class="mb-3 text-sm text-muted">Ratios de contraste WCAG. #EB8D00 sur blanc fait 2,5:1, donc le texte orange utilise brand-ink.</p>
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <% [
+           ['brand', 'bg-brand text-ink', '#EB8D00', 'Action principale, progression. Encre dessus 6,6:1'],
+           ['brand-ink', 'bg-brand-ink text-white', '#9A5200', 'Texte orange, liens, focus. Sur blanc 5,9:1'],
+           ['brand-soft', 'bg-brand-soft text-brand-ink', '#FDF1E0', 'Sélection. Encre dessus 14,8:1'],
+           ['charcoal', 'bg-charcoal text-brand', '#2B2B2B', 'Navigation. Orange dessus 5,6:1'],
+           ['ink', 'bg-ink text-white', '#1F1F1F', 'Texte. Sur canvas 15,6:1'],
+           ['muted', 'bg-muted text-white', '#605E5E', 'Texte secondaire. Sur blanc 6,4:1'],
+           ['control', 'bg-control text-white', '#8C877F', 'Bords de champs. Sur blanc 3,6:1'],
+           ['canvas', 'bg-canvas text-muted border-b border-line', '#FAF8F5', 'Fond de page. Séparateurs #E4E1DC'],
+           ['success', 'bg-success-soft text-success', '#1E7A46', 'Sur success-soft 4,8:1'],
+           ['warning', 'bg-warning-soft text-warning', '#7A4B00', 'Sur warning-soft 6,8:1'],
+           ['danger', 'bg-danger-soft text-danger', '#B42318', 'Sur danger-soft 5,8:1']
+         ].each do |name, classes, hex, usage| %>
+        <li class="overflow-hidden rounded-xl border border-line bg-white text-sm">
+          <div class="<%= classes %> flex h-12 items-end px-3 pb-1.5 font-semibold"><%= name %></div>
+          <div class="px-3 py-2"><code class="text-xs"><%= hex %></code><br><%= usage %></div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>
