@@ -4,16 +4,25 @@ module SubscriptionsHelper
   ENROLLMENT_STEPS = 4
 
   # Page frame for the annual enrollment steps: courses, terms, medical certificate, payment.
+  # Without a step it renders the header alone, for registrations outside annual enrollment.
+  # Annual steps only open for the current season (AnnualSubscription#completion_open?), so the eyebrow uses it.
   # A helper rather than a layout partial, so lazy t('.key') lookups in the block stay relative to the calling view.
-  def enrollment_step(title:, step:, step_label:, year: Subscription.current_year, lead: nil, &)
+  def enrollment_step(title:, step: nil, step_label: nil, eyebrow: nil, lead: nil, &)
     tag.div(class: 'font-brand mx-auto max-w-xl rounded-2xl bg-canvas px-4 py-6 text-ink sm:px-8') do
       header = render('shared/page_header',
-                      eyebrow: t('dashboard.terms.edit.year', year:, next_year: year + 1),
+                      eyebrow: eyebrow || t('dashboard.terms.edit.year', year: Subscription.current_year, next_year: Subscription.next_year),
                       title:,
                       lead:,
-                      steps: { current: step, total: ENROLLMENT_STEPS, label: step_label })
+                      steps: step && { current: step, total: ENROLLMENT_STEPS, label: step_label })
       header + capture(&)
     end
+  end
+
+  # The payment pages also serve camp and discovery registrations, which have no step 4.
+  def payment_step_options(subscription, title:)
+    return { title:, step: 4, step_label: t('dashboard.payments.new.step') } if subscription.is_a?(AnnualSubscription)
+
+    { title:, eyebrow: subscription.description }
   end
 
   def subscriptions_year_select_options(year)

@@ -1,7 +1,7 @@
 <% content_for :title, t('.title') %>
 <% minor = @subscription.member.minor?(@subscription.year) %>
 
-<%= enrollment_step(title: t('.title'), lead: t('.lead'), step: 2, step_label: t('.step'), year: @subscription.year) do %>
+<%= enrollment_step(title: t('.title'), lead: t('.lead'), step: 2, step_label: t('.step')) do %>
   <%= render 'dashboard/subscriptions/recap', subscription: @subscription %>
 
   <%= form_for @subscription, url: dashboard_subscription_terms_path(@subscription), html: { class: 'card' } do |form| %>
