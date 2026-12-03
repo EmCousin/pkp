@@ -38,6 +38,22 @@ describe 'Dashboard agenda', type: :request do
 
   before { sign_in user }
 
+  it 'orders same-day entries with all-day camps first and untimed courses last' do
+    later = create(:course, category:, weekday: :mercredi, title: 'Ado B (16:00 - 17:15)')
+    earlier = create(:course, category:, weekday: :mercredi, title: 'Kidz (9h30 - 10h45)')
+    untimed = create(:course, category:, weekday: :mercredi, title: 'Ados sans horaire')
+    annual = subscribe(member, later)
+    subscribe(create(:member, user:), earlier)
+    subscribe(create(:member, user:), untimed)
+    camp = create(:camp, title: 'Stage du mercredi', starts_at: today.to_date, ends_at: today.to_date)
+    register_camp(member, camp, parent: annual)
+
+    agenda_at
+
+    day = response.parsed_body.at_css('time[datetime="2026-12-02"]').parent
+    expect(day.css('li a > span:first-child').map(&:text)).to eq([camp.title, earlier.title, later.title, untimed.title])
+  end
+
   it 'requires authentication' do
     sign_out user
 
@@ -101,7 +117,7 @@ describe 'Dashboard agenda', type: :request do
     subscribe(member, wednesday_course)
 
     travel_to(today) { get dashboard_agenda_path }
-    expect(response.body).to include('title="Clarence Asselin"')
+    expect(response.parsed_body.at_css('[role="tooltip"]').text.strip).to eq('Clarence Asselin')
 
     child = create(:member, user:, first_name: 'Mika', last_name: 'Dupont')
     subscribe(child, create(:course, category:, title: 'Kidz samedi 10h', weekday: :samedi))
@@ -281,7 +297,7 @@ describe 'Dashboard agenda', type: :request do
   describe 'grouping' do
     let(:child) { create(:member, user:, first_name: 'Mika', last_name: 'Dupont') }
 
-    it 'merges members of the same course occurrence into one card with a member count' do
+    it 'merges members of the same course occurrence into one clickable card' do
       subscribe(member, wednesday_course)
       subscribe(child, wednesday_course)
 
@@ -289,7 +305,8 @@ describe 'Dashboard agenda', type: :request do
 
       cards = response.parsed_body.css('li a').select { |card| card.text.include?('Adultes mercredi 19h') }
       expect(cards.size).to eq(5)
-      expect(cards.first.text).to include('Clarence Asselin', 'Mika Dupont', 'Détails · 2 membres')
+      expect(cards.first.text).to include('Clarence Asselin', 'Mika Dupont')
+      expect(cards.first.text).not_to include('Détails')
       expect(cards.first['href']).to eq(dashboard_agenda_entry_path(date: '2026-12-02', kind: 'course',
                                                                     source_id: wednesday_course.id, month: '2026-12'))
     end
@@ -315,18 +332,18 @@ describe 'Dashboard agenda', type: :request do
 
       cards = response.parsed_body.css('li a').select { |card| card.text.include?('Stage commun') }
       expect(cards.size).to eq(2) # Dec 20 and Dec 21
-      expect(cards.first.text).to include('Détails · 2 membres')
+      expect(cards.first.css('.sr-only').map(&:text)).to contain_exactly('Clarence Asselin', 'Mika Dupont')
     end
 
-    it 'exposes member names through a title and screen reader text' do
+    it 'exposes member names through a tooltip and screen reader text' do
       subscribe(member, wednesday_course)
       subscribe(child, wednesday_course)
 
       agenda_at
 
-      badges = response.parsed_body.css('li a span[title]')
-      expect(badges.map { |badge| badge['title'] }.uniq).to contain_exactly('Clarence Asselin', 'Mika Dupont')
-      expect(badges.first.at_css('.sr-only').text).to eq(badges.first['title'])
+      card = response.parsed_body.at_css('td li a')
+      expect(card.at_css('[role="tooltip"]').text).to include('Clarence Asselin', 'Mika Dupont')
+      expect(card.css('.sr-only').map(&:text)).to contain_exactly('Clarence Asselin', 'Mika Dupont')
     end
   end
 

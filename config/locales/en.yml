@@ -762,9 +762,6 @@ en:
         next_month: Next month
         month_navigation: Month navigation
         past_notice: Past dates are rebuilt from current registrations. They do not record attendance.
-        details:
-          one: "Details · %{count} member"
-          other: "Details · %{count} members"
     agenda_entries:
       show:
         date: Date

@@ -8,6 +8,7 @@
 class MemberAgenda
   PARIS = 'Europe/Paris'
   MONTH_FORMAT = /\A(\d{4})-(0[1-9]|1[0-2])\z/
+  COURSE_TIME = /\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))\b/i
 
   # One course occurrence or one camp, with every owned member registered to it.
   Entry = Data.define(:starts_on, :ends_on, :title, :kind, :source_id, :source, :cancelled, :members) do # rubocop:disable Lint/DataDefineOverride
@@ -47,7 +48,7 @@ class MemberAgenda
 
   def entries
     @entries ||= (course_entries + camp_entries).sort_by do |entry|
-      [[entry.starts_on, window.begin].max, entry.camp? ? 0 : 1, entry.title, entry.source_id]
+      [[entry.starts_on, window.begin].max, minutes_for(entry), entry.title, entry.source_id]
     end
   end
 
@@ -62,6 +63,15 @@ class MemberAgenda
   end
 
   private
+
+  def minutes_for(entry)
+    return -1 if entry.camp?
+
+    time = COURSE_TIME.match(entry.title)
+    return 24 * 60 unless time
+
+    (time[1].to_i * 60) + (time[2] || time[3]).to_i
+  end
 
   def entries_by_day
     dates = window

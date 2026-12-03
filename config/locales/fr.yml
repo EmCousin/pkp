@@ -1317,9 +1317,6 @@ fr:
         next_month: Mois suivant
         month_navigation: Navigation par mois
         past_notice: Les dates passées sont reconstituées à partir des inscriptions actuelles. Elles ne constituent pas un historique de présence.
-        details:
-          one: "Détails · %{count} membre"
-          other: "Détails · %{count} membres"
     agenda_entries:
       show:
         date: Date

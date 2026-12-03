@@ -1,6 +1,6 @@
 <li>
   <%= link_to dashboard_agenda_entry_path(date: entry.starts_on.iso8601, kind: entry.kind, source_id: entry.source_id, month: MemberAgenda.month_param(@agenda.month)),
-              class: class_names('block rounded-md border-l-2 px-2 py-1.5 text-xs [overflow-wrap:anywhere] hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gray-900',
+              class: class_names('group/card block rounded-md border-l-2 px-2 py-1.5 text-xs [overflow-wrap:anywhere] hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gray-900',
                                  'border-red-500 bg-red-50 text-red-900' => entry.cancelled,
                                  'border-amber-500 bg-amber-50 text-amber-950' => entry.camp?,
                                  'border-blue-500 bg-blue-50 text-blue-950' => !entry.cancelled && !entry.camp?) do %>
@@ -13,11 +13,13 @@
         <span class="block"><%= t('dashboard.agendas.show.date_range', starts_on: l(entry.starts_on, format: '%-d %B %Y'), ends_on: l(entry.ends_on, format: '%-d %B %Y')) %></span>
       <% end %>
     <% end %>
-    <span class="mt-1 flex flex-wrap items-center gap-1">
+    <span class="group/avatars relative mt-1 inline-flex flex-wrap items-center gap-1">
       <% entry.members.each do |member| %>
         <%= render 'dashboard/agendas/member_badge', member: %>
       <% end %>
+      <span role="tooltip" aria-hidden="true" class="invisible absolute bottom-full left-0 z-10 w-max max-w-40 rounded-md bg-slate-900 px-2 py-1 text-white shadow group-hover/avatars:visible group-focus-visible/card:visible">
+        <%= entry.members.map(&:full_name).to_sentence %>
+      </span>
     </span>
-    <span class="mt-1 block font-medium underline"><%= t('dashboard.agendas.show.details', count: entry.members.size) %></span>
   <% end %>
 </li>

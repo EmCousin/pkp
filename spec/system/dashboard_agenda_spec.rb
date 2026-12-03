@@ -40,7 +40,7 @@ describe 'Member agenda navigation', type: :system do # rubocop:disable Metrics/
     click_link 'Mois suivant'
     expect(page).to have_current_path(dashboard_agenda_path(month: '2026-12'))
     click_link 'Mois précédent'
-    click_link 'Détails · 1 membre', match: :first
+    click_link 'Adultes mercredi 19h', match: :first
     expect(page).to have_selector('h1', text: 'Adultes mercredi 19h')
     expect(page).to have_text('Clarence Asselin')
 
