@@ -1139,7 +1139,7 @@ fr:
       discovery_section_description: Inscrivez-vous à une séance découverte, même sans inscription annuelle.
       browse_discovery_sessions: Voir les cours découverte
       event_registrations: Mes inscriptions aux stages et cours découverte
-      hint_open_card: "Astuce: utilisez le bouton 'Voir les détails' pour développer une inscription."
+      eyebrow: Mon espace
 
     event_subscription:
       resume: Finaliser l'inscription
@@ -1179,8 +1179,12 @@ fr:
       pay_directly: Payer directement par carte bancaire
       additional_subscriptions: "Inscriptions supplémentaires"
       additional_courses: "Cours supplémentaires"
-      see_details: "Voir les détails"
-      hide_details: "Masquer"
+      see_courses:
+        one: Voir le cours
+        other: Voir les %{count} cours
+      status_done: Fait
+      status_pending: En vérification
+      download_invoice: Télécharger la facture
     edit:
       title: Mes informations personnelles
     alumni_accesses:
