@@ -1216,6 +1216,7 @@ fr:
         full: Complet
         select_category: Sélectionner une catégorie
       payment_tabs:
+        label: Moyen de paiement
         payment_by_card: Payer par carte bancaire
         upload_payment_proof: Joindre un justificatif
     members:
@@ -1292,6 +1293,11 @@ fr:
         need_help_description: Si vous continuez à rencontrer des difficultés, n'hésitez pas à nous contacter.
         retry_payment: Réessayer le paiement
       new:
+        page_title: Paiement
+        step: Paiement
+        no_javascript_title: Le paiement par carte nécessite JavaScript
+        no_javascript: "Activez JavaScript pour payer par carte, ou réglez par virement :"
+        pay_by_transfer: Voir les coordonnées pour le virement
         title: Payer par carte bancaire
         payment_by_card: Paiement par carte bancaire
         pay: Payer %{amount}

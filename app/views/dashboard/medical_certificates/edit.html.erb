@@ -1,6 +1,6 @@
 <% content_for :title, t('.title') %>
 
-<%= enrollment_step(title: t('.title'), lead: t('.lead'), step: 3, step_label: t('.step'), year: @subscription.year) do %>
+<%= enrollment_step(title: t('.title'), lead: t('.lead'), step: 3, step_label: t('.step')) do %>
   <%= render 'dashboard/subscriptions/recap', subscription: @subscription %>
   <%= render 'form', subscription: @subscription %>
 <% end %>

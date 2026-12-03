@@ -1,30 +1,24 @@
-<div class="w-full max-w-2xl mx-auto px-4 py-8">
-  <%= render 'dashboard/subscriptions/details', subscription: @subscription %>
+<% content_for :title, t('dashboard.payments.new.page_title') %>
 
-  <div class="mt-6">
-    <%= render 'dashboard/subscriptions/payment_tabs', subscription: @subscription %>
+<%= enrollment_step(**payment_step_options(@subscription, title: t('dashboard.payments.new.page_title'))) do %>
+  <%= render 'dashboard/subscriptions/recap', subscription: @subscription %>
+  <%= render 'dashboard/subscriptions/payment_tabs', subscription: @subscription %>
 
-    <div class="bg-white rounded-xl shadow-lg p-8 flex flex-col gap-6 animate-slide-in-from-left animation-duration-500">
-      <h2 class="text-xl font-bold text-gray-900">
-        <%= t('.title') %>
-      </h2>
+  <section class="card">
+    <h2 class="text-lg font-semibold"><%= t('.title') %></h2>
+    <p class="mt-2 text-[15px]"><%= t('.description') %></p>
 
-      <p class="text-gray-600">
-        <%= t('.description') %>
-      </p>
-
-      <p class="text-gray-600">
-        <%= t('.iban') %><br>
-        <%= t('.bic') %><br>
-        <%= t('.address') %><br>
-      </p>
-
-      <p class="text-gray-600">
-        <%= t('.transfer_subject_instruction') %><br>
-        <strong><%= t('.transfer_subject', season: @subscription.year, member: @subscription.member.full_name) %></strong>
-      </p>
-
-      <%= render 'form', subscription: @subscription %>
+    <div class="mt-4 space-y-1 rounded-xl bg-canvas p-4 text-sm">
+      <p><%= t('.iban') %></p>
+      <p><%= t('.bic') %></p>
+      <p><%= t('.address') %></p>
     </div>
-  </div>
-</div>
+
+    <p class="mt-4 text-[15px]">
+      <%= t('.transfer_subject_instruction') %><br>
+      <strong><%= t('.transfer_subject', season: @subscription.year, member: @subscription.member.full_name) %></strong>
+    </p>
+
+    <%= render 'form', subscription: @subscription %>
+  </section>
+<% end %>

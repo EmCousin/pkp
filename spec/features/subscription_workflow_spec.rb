@@ -279,7 +279,7 @@ feature "Subscription Workflow", type: :feature do
     click_link 'Joindre un justificatif'
     expect(page).to have_text('Joindre un justificatif de paiement')
     attach_file('subscription[payment_proof]', avatar.path) # dummy file
-    click_button 'Sauvegarder'
+    click_button 'Continuer'
 
     expect(page).to have_text('Justificatif de paiement ajouté avec succès')
   end
