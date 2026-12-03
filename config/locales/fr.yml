@@ -1203,6 +1203,11 @@ fr:
       recap:
         label: Récapitulatif de l'inscription
         member_details: Voir les informations du membre
+      show:
+        title: Détails de l'inscription
+        qr_code_title: QR code de l'inscription
+        qr_code_hint: Montrez-le à l'équipe Parkour Paris si elle vous le demande. Il ouvre votre dossier d'inscription.
+        back_to_dashboard: Retour à mon espace
       new:
         title: Choisissez vos cours
         lead: Indiquez qui vous inscrivez, puis choisissez ses créneaux.
