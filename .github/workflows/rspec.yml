@@ -33,7 +33,7 @@ jobs:
 
     strategy:
       matrix:
-        ruby-version: ["4.0.9"]
+        ruby-version: ["4.0.10"]
 
     steps:
       - uses: actions/checkout@v2
