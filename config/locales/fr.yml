@@ -399,13 +399,21 @@ fr:
     confirmations:
       destroy:
         success: Désabonnement réussi
+  auth_pages:
+    eyebrow: Parkour Paris
   devise:
+    sessions:
+      new:
+        lead: Retrouvez vos inscriptions, vos documents et vos paiements.
     passwords:
+      new:
+        lead: Indiquez l'adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.
       edit:
         title: Créer un nouveau mot de passe
         minimum_characters: "%{length} caractères minimum"
     registrations:
       new:
+        lead: Un seul compte suffit pour inscrire plusieurs élèves.
         minimum_characters: "%{length} caractères min."
         i_have_read_and_accept: J'ai lu et accepte les
         terms_of_service: Conditions Générales d'Utilisation
