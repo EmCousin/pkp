@@ -77,7 +77,12 @@
       </div>
     <% end %>
 
-    <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-gray-200 pt-6">
+    <div class="mt-8 border-t border-gray-200 pt-6">
+      <%= link_to t('.agenda_link'), dashboard_agenda_path,
+          class: "inline-flex w-full justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto" %>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="flex flex-col rounded-xl bg-slate-50 border border-slate-200 p-5">
         <h3 class="text-lg font-semibold text-slate-900"><%= t('.camps_section_title') %></h3>
         <p class="mt-2 min-h-[3rem] text-sm text-slate-700"><%= t('.camps_section_description') %></p>

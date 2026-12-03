@@ -153,6 +153,9 @@ Rails.application.routes.draw do
     resources :discovery_sessions, only: %i[index show create] do
       resources :subscriptions, only: %i[create destroy], controller: 'discovery_sessions/subscriptions'
     end
+    resource :agenda, only: :show
+    get 'agenda/:date/:kind/:source_id', to: 'agenda_entries#show', as: :agenda_entry,
+                                         constraints: { date: /\d{4}-\d{2}-\d{2}/, kind: /course|camp/, source_id: /\d+/ }
     resource :vacation, only: [:show]
     resource :capacity, only: [:show]
     resource :alumni_access, only: %i[new create]

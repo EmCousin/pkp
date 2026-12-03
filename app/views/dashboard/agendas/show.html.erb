@@ -1,0 +1,64 @@
+<% content_for :title, t('.title') %>
+
+<% nav_link_class = 'rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50' %>
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="rounded-lg bg-white p-4 shadow-sm sm:p-6">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
+      <h1 class="text-2xl font-bold text-slate-800 sm:text-3xl"><%= t('.title') %></h1>
+      <nav aria-label="<%= t('.month_navigation') %>" class="flex flex-wrap items-center gap-2">
+        <%= link_to t('.previous_month'), dashboard_agenda_path(month: MemberAgenda.month_param(@agenda.prev_month)), rel: 'prev', class: nav_link_class %>
+        <% unless @agenda.current_month? %>
+          <%= link_to t('.current_month'), dashboard_agenda_path, class: nav_link_class %>
+        <% end %>
+        <%= link_to t('.next_month'), dashboard_agenda_path(month: MemberAgenda.month_param(@agenda.next_month)), rel: 'next', class: nav_link_class %>
+      </nav>
+    </div>
+    <h2 id="agenda-period" class="mb-4 font-semibold capitalize text-gray-900"><%= l(@agenda.month, format: '%B %Y') %></h2>
+    <% if @agenda.month.before?(@agenda.today.beginning_of_month) %>
+      <p class="mb-4 text-sm text-gray-600"><%= t('.past_notice') %></p>
+    <% end %>
+    <% if @agenda.entries.any? %>
+      <table aria-labelledby="agenda-period" class="block w-full md:table md:table-fixed md:border-collapse">
+        <thead class="hidden md:table-header-group">
+          <tr>
+            <% t('date.abbr_day_names').rotate.each do |weekday| %>
+              <th scope="col" class="border border-gray-200 bg-gray-50 p-2 text-left text-xs font-semibold text-gray-600"><%= weekday %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody class="block md:table-row-group">
+          <% @agenda.calendar_days.each_slice(7) do |week| %>
+            <tr class="block md:table-row">
+              <% week.each do |date, entries| %>
+                <% if entries.nil? %>
+                  <td class="hidden border border-gray-200 bg-gray-50 md:table-cell"></td>
+                <% else %>
+                  <td class="<%= class_names('min-w-0 border-gray-200 align-top md:h-28 md:border md:p-1.5',
+                                            'hidden md:table-cell' => entries.empty?,
+                                            'block border-t py-3 md:table-cell' => entries.any?,
+                                            'md:bg-blue-50' => date == @agenda.today) %>">
+                    <%= tag.time datetime: date.iso8601, aria: { current: ('date' if date == @agenda.today) },
+                                 class: "block px-1 text-sm font-semibold text-gray-900" do %>
+                      <span class="md:sr-only"><%= l(date, format: '%A %-d %B') %></span>
+                      <span class="hidden md:inline" aria-hidden="true"><%= l(date, format: date.day == 1 || date == @agenda.today ? '%-d %b' : '%-d') %></span>
+                    <% end %>
+                    <% if entries.any? %>
+                      <ul class="mt-2 space-y-1.5">
+                        <%= render partial: 'entry', collection: entries, locals: { date: } %>
+                      </ul>
+                    <% end %>
+                  </td>
+                <% end %>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center font-medium text-gray-900"><%= t('.empty') %></p>
+    <% end %>
+
+    <p class="mt-6"><%= link_to t('defaults.back'), dashboard_path,
+        class: "inline-flex justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %></p>
+  </div>
+</div>
