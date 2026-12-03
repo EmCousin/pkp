@@ -32,7 +32,7 @@ describe 'Accessibility foundations', type: :system do # rubocop:disable Metrics
     fill_in 'user_password', with: admin.password
     click_button 'Connexion'
 
-    action = find('main summary', exact_text: 'Action')
+    action = find('main a', exact_text: 'Accepter les conditions')
     find('nav summary', text: 'Menu principal').click
     expect(page).to(have_selector('nav') { nav_at_center_of?(action) })
   ensure
