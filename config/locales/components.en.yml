@@ -1,0 +1,4 @@
+en:
+  components:
+    steps:
+      label: "Step %{current} of %{total} · %{label}"

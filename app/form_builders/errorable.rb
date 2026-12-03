@@ -4,7 +4,7 @@ module Errorable
   def error_for(attribute, full_messages: false)
     return unless object.errors[attribute].any?
 
-    @template.content_tag(:ul, class: 'list-disc pl-5 text-sm text-red-700') do
+    @template.content_tag(:ul, class: 'field-error') do
       if full_messages
         error_full_messages_for(attribute)
       else
