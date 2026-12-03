@@ -13,6 +13,9 @@
         <span class="block"><%= t('dashboard.agendas.show.date_range', starts_on: l(entry.starts_on, format: '%-d %B %Y'), ends_on: l(entry.ends_on, format: '%-d %B %Y')) %></span>
       <% end %>
     <% end %>
+    <% if (spot = @agenda.training_spot_for(entry)) %>
+      <span class="mt-1 block text-slate-700"><%= spot.name %></span>
+    <% end %>
     <span class="group/avatars relative mt-1 inline-flex flex-wrap items-center gap-1">
       <% entry.members.each do |member| %>
         <%= render 'dashboard/agendas/member_badge', member: %>

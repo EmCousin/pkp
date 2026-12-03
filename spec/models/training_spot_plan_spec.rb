@@ -104,13 +104,14 @@ describe TrainingSpotPlan do
       expect(plan).not_to be_valid
     end
 
-    it 'requires a Monday anchor only for rotations' do
+    it 'uses the first spot for a partial week and advances on Monday' do
       plan.starts_on = monday + 1
-      expect(plan).not_to be_valid
-      expect(plan.errors.added?(:starts_on, :must_be_monday)).to be(true)
 
-      plan.ordered_spot_ids = [bercy.id]
       expect(plan).to be_valid
+      expect(plan.spot_on(monday)).to be_nil
+      expect(plan.spot_on(monday + 1)).to eq(bercy)
+      expect(plan.spot_on(monday + 6)).to eq(bercy)
+      expect(plan.spot_on(monday + 7)).to eq(austerlitz)
     end
 
     it 'rejects courses and spots from another platform' do

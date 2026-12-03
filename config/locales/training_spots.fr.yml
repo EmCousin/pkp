@@ -35,8 +35,6 @@ fr:
             courses:
               wrong_platform: doivent appartenir à cette plateforme
               overlapping: "ont déjà un lieu défini sur ces dates par : %{plans}"
-            starts_on:
-              must_be_monday: doit être un lundi lorsque le plan alterne plusieurs lieux
             ends_on:
               greater_than_or_equal_to: doit être postérieure ou égale à la date de début
         training_spot_plan_stop:
@@ -89,13 +87,15 @@ fr:
         title: Modifier le plan
         description: Ajustez les dates, les cours ou l'ordre des lieux. Les changements s'appliquent dès la sauvegarde.
       form:
-        dates_hint: "Pour alterner plusieurs lieux, la date de début doit être un lundi : elle ouvre la semaine 1. Un plan avec un seul lieu peut commencer un autre jour. Les dates hors du plan n'ont aucun lieu défini."
+        dates_hint: Le premier lieu s'applique de la date de début au dimanche suivant inclus. La rotation change de lieu chaque lundi, jusqu'à la date de fin.
         courses_hint: Cochez au moins un cours. Tous les jours de la semaine d'un même plan ont le même lieu. Un cours ne peut pas figurer dans deux plans aux dates qui se chevauchent.
         rounds: Lieux
         rounds_hint: Un seul lieu le fixe pour toute la période. Plusieurs lieux alternent chaque semaine dans cet ordre, puis reprennent au début. Laissez vide les champs inutiles.
         round: "Semaine %{number}"
         add_round: Ajouter un lieu
-        add_round_hint: Ce bouton recharge le formulaire avec un champ de plus, sans sauvegarder le plan.
+        choose_spot: Choisir un lieu
+        remove_round: Retirer
+        remove_week: "Retirer le lieu de la semaine %{number}"
         no_spots: Aucun lieu n'est encore enregistré.
         create_spot: Créer un lieu
       create:

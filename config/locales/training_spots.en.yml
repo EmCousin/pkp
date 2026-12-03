@@ -35,8 +35,6 @@ en:
             courses:
               wrong_platform: must belong to this platform
               overlapping: "already have a spot on these dates through: %{plans}"
-            starts_on:
-              must_be_monday: must be a Monday when the plan rotates between several spots
             ends_on:
               greater_than_or_equal_to: must be on or after the start date
         training_spot_plan_stop:
@@ -89,13 +87,15 @@ en:
         title: Edit plan
         description: Adjust the dates, courses or spot order. Changes apply as soon as you save.
       form:
-        dates_hint: "To rotate between several spots the start date must be a Monday: it opens week 1. A plan with a single spot may start on another day. Dates outside the plan have no spot."
+        dates_hint: The first spot applies from the start date through Sunday. The rotation changes spots each Monday until the end date.
         courses_hint: Tick at least one course. Every weekday of a plan's week shares the same spot. A course cannot be in two plans with overlapping dates.
         rounds: Spots
         rounds_hint: One spot fixes it for the whole period. Several spots alternate each week in this order, then start over. Leave unused fields empty.
         round: "Week %{number}"
         add_round: Add a spot
-        add_round_hint: This button reloads the form with one more field, without saving the plan.
+        choose_spot: Choose a spot
+        remove_round: Remove
+        remove_week: "Remove the spot for week %{number}"
         no_spots: No spot is recorded yet.
         create_spot: Create a spot
       create:

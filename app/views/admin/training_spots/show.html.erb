@@ -1,0 +1,25 @@
+<% content_for :title, @training_spot.name %>
+
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <h1 class="text-2xl text-center font-bold mb-4 text-amber-500"><%= @training_spot.name %></h1>
+  <div class="border-b border-gray-200 mb-6"></div>
+
+  <div class="bg-white border border-gray-200 rounded-lg p-5">
+    <p class="text-sm text-gray-600">
+      <% if @training_spot.latitude? %>
+        <%= t('admin.training_spots.index.coordinates', latitude: @training_spot.latitude.to_s('F'), longitude: @training_spot.longitude.to_s('F')) %>
+      <% else %>
+        <%= t('admin.training_spots.index.no_coordinates') %>
+      <% end %>
+    </p>
+    <% if (url = @training_spot.directions_url) %>
+      <p class="mt-2 text-sm"><%= link_to t('admin.training_spots.index.map'), url, rel: 'noopener noreferrer', class: "font-medium text-slate-800 underline hover:text-slate-600" %></p>
+    <% end %>
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <%= link_to t('admin.training_spots.index.plans'), admin_training_spot_plans_path,
+                  class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      <%= link_to t('defaults.edit'), edit_admin_training_spot_path(@training_spot),
+                  class: "inline-flex items-center px-3 py-1.5 border border-yellow-600 text-yellow-600 hover:bg-yellow-50 text-sm rounded-md" %>
+    </div>
+  </div>
+</div>

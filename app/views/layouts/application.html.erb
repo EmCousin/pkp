@@ -23,13 +23,13 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body class="h-full bg-repeat bg-gray-100 bg-cover bg-center bg-fixed min-h-screen">
+  <body class="isolate">
     <%= link_to t('defaults.skip_to_content'),
                 '#main-content',
                 class: 'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-slate-900 focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-slate-800' %>
     <%= render 'layouts/flash' %>
 
-    <div class="min-h-full flex flex-col">
+    <div class="min-h-screen flex flex-col">
       <% navigation = visible_navigation_links %>
       <%= render 'layouts/pwa' %>
       <%= render 'layouts/navbar', menu_links: navigation.fetch('menu', []) %>

@@ -99,7 +99,7 @@ Rails.application.routes.draw do
     resource :platform, only: %i[edit update]
     resources :navigation_links, except: :show
     resources :course_unavailability_periods
-    resources :training_spots, except: :show
+    resources :training_spots
     resources :training_spot_plans, except: :show
 
     resources :categories, only: [:index, :show, :new, :create, :edit, :update, :destroy] do

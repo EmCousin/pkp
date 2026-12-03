@@ -47,7 +47,7 @@ describe 'Admin training spot plans', type: :request do
 
     it 'creates a rotation, lists it and resolves spots through the lookup' do
       get new_admin_training_spot_plan_path
-      expect(response.parsed_body.css('select[name="training_spot_plan[ordered_spot_ids][]"]').size).to eq(3)
+      expect(response.parsed_body.css('select[name="training_spot_plan[ordered_spot_ids][]"]').size).to eq(1)
       expect(response.parsed_body.css('input[type=checkbox]').size).to eq(2)
 
       expect { post admin_training_spot_plans_path, params: valid_params }.to change(platform.training_spot_plans, :count).by(1)
@@ -63,7 +63,11 @@ describe 'Admin training spot plans', type: :request do
       get admin_training_spot_plans_path
       expect(response.parsed_body.text).to include('Adultes mixte', 'Du 02 novembre 2026 au 20 décembre 2026',
                                                    'Adultes lundi', 'Adultes mercredi')
-      expect(response.parsed_body.css('article ol li').map(&:text)).to eq(%w[Bercy Austerlitz Olympiades])
+      expect(response.parsed_body.css('article ul > li > a').map { |link| link['href'] })
+        .to eq([admin_course_path(monday_course), admin_course_path(wednesday_course)])
+      spots = response.parsed_body.css('article ol > li > a')
+      expect(spots.map(&:text)).to eq(%w[Bercy Austerlitz Olympiades])
+      expect(spots.map { |link| link['href'] }).to eq([bercy, austerlitz, olympiades].map { |spot| admin_training_spot_path(spot) })
     end
 
     it 'edits dates, courses and spot order' do
@@ -86,14 +90,25 @@ describe 'Admin training spot plans', type: :request do
     end
 
     it 'adds a spot field without saving and keeps the entered values' do
+      fields = valid_params[:training_spot_plan].merge(ordered_spot_ids: [bercy.id])
       expect do
-        post admin_training_spot_plans_path, params: valid_params.merge(add_slot: '1', slots: '3')
+        post admin_training_spot_plans_path, params: { training_spot_plan: fields, add_slot: '1' }
       end.not_to change(TrainingSpotPlan, :count)
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.css('select[name="training_spot_plan[ordered_spot_ids][]"]').size).to eq(4)
+      expect(response.parsed_body.css('select[name="training_spot_plan[ordered_spot_ids][]"]').size).to eq(2)
       expect(response.parsed_body.at_css('input[name="training_spot_plan[name]"]')['value']).to eq('Adultes mixte')
       expect(response.parsed_body.css('input[type=checkbox][checked]').size).to eq(2)
+    end
+
+    it 'removes a selected row from the draft without changing the saved plan' do
+      plan = create(:training_spot_plan, platform:, courses: [monday_course], ordered_spot_ids: [bercy.id, austerlitz.id])
+
+      patch admin_training_spot_plan_path(plan), params: valid_params.merge(remove_slot: '1')
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.css('select option[selected]').map(&:text)).to eq(%w[Bercy Olympiades])
+      expect(plan.reload.ordered_spot_ids).to eq([bercy.id, austerlitz.id])
     end
 
     it 'does not persist anything when adding a field while editing' do
@@ -116,7 +131,7 @@ describe 'Admin training spot plans', type: :request do
       } }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body.at_css('[role=alert]').text).to include('Nom', 'Date de fin', 'lundi')
+      expect(response.parsed_body.at_css('[role=alert]').text).to include('Nom', 'Date de fin')
       plan.reload
       expect(plan.courses).to contain_exactly(monday_course)
       expect(plan.training_spots).to contain_exactly(bercy)

@@ -1,4 +1,4 @@
-<%= form_with model: [:admin, training_spot_plan], class: "space-y-6" do |form| %>
+<%= form_with model: [:admin, training_spot_plan], skip_default_ids: false, data: { turbo: false }, class: "space-y-6" do |form| %>
   <% if training_spot_plan.errors.any? %>
     <div class="rounded-md border border-red-300 bg-red-50 p-4 text-red-800" role="alert">
       <h2 class="font-semibold"><%= t('errors.template.header', count: training_spot_plan.errors.count, model: training_spot_plan.model_name.human) %></h2>
@@ -51,25 +51,34 @@
     <p id="plan-rounds-hint" class="mt-2 text-sm text-gray-600"><%= t('.rounds_hint') %></p>
     <% if @training_spots.empty? %>
       <p class="mt-4 text-sm text-gray-700">
-        <%= t('.no_spots') %> <%= link_to t('.create_spot'), new_admin_training_spot_path, class: "underline" %>
+        <%= t('.no_spots') %> <%= link_to t('.create_spot'), new_admin_training_spot_path, class: "font-medium text-slate-800 underline hover:text-slate-600" %>
       </p>
     <% end %>
     <%= hidden_field_tag :slots, @slots %>
-    <% selected = training_spot_plan.ordered_spot_ids %>
+    <% selected = @preview_spot_ids || training_spot_plan.ordered_spot_ids %>
     <ol class="mt-4 space-y-3">
       <% @slots.times do |index| %>
         <li>
           <%= label_tag "training_spot_plan_ordered_spot_ids_#{index}", t('.round', number: index + 1), class: "block text-sm font-medium text-gray-700" %>
-          <%= select_tag 'training_spot_plan[ordered_spot_ids][]',
-                         options_from_collection_for_select(@training_spots, :id, :name, selected[index]),
-                         include_blank: true, id: "training_spot_plan_ordered_spot_ids_#{index}", class: field_class %>
+          <div class="flex flex-wrap items-center gap-2">
+            <%= select_tag 'training_spot_plan[ordered_spot_ids][]',
+                           options_from_collection_for_select(@training_spots, :id, :name, selected[index]&.to_i),
+                           include_blank: t('.choose_spot'), id: "training_spot_plan_ordered_spot_ids_#{index}",
+                           class: "#{field_class} min-w-0 flex-1" %>
+            <% if @slots > 1 %>
+              <%= button_tag t('.remove_round'), name: 'remove_slot', value: index, formnovalidate: true,
+                             aria: { label: t('.remove_week', number: index + 1) },
+                             class: "rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+            <% end %>
+          </div>
         </li>
       <% end %>
     </ol>
     <div class="mt-4">
-      <%= button_tag t('.add_round'), name: 'add_slot', value: '1', formnovalidate: true,
-                     class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
-      <p class="mt-2 text-sm text-gray-600"><%= t('.add_round_hint') %></p>
+      <% if @slots < Admin::TrainingSpotPlansController::MAX_SLOTS %>
+        <%= button_tag t('.add_round'), name: 'add_slot', value: '1', formnovalidate: true,
+                       class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      <% end %>
     </div>
   </fieldset>
 

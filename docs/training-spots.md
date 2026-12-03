@@ -1,6 +1,6 @@
 # Training spots and season rotations
 
-Admins manage training spots and spot plans under `/admin/training_spots` and `/admin/training_spot_plans`. Nothing is imported or seeded. Enter the data by hand after checking it.
+The migration adds Bercy, Austerlitz and Olympiades to the existing Parkour Paris platform. It leaves existing spots with those names unchanged. Admins can edit the spots under `/admin/training_spots` and configure their date ranges and rotations under `/admin/training_spot_plans`.
 
 ## Model
 
@@ -10,7 +10,7 @@ Admins manage training spots and spot plans under `/admin/training_spots` and `/
 
 Week 1 is the Monday-to-Sunday week of the start date, week 2 uses the second spot, and so on, wrapping around. All weekdays of a week and all courses of the plan share the spot. A group that rotates in another order (women's classes) gets its own plan. Nothing is stored per occurrence.
 
-A plan with one spot is a fixed, bounded cycle (kidz, ados, santé). Its start date can be any day. A rotation of several spots must start on a Monday.
+A plan can start on any day. The first spot applies from the start date through Sunday, then the rotation advances each Monday. A plan with one spot stays there for the full date range.
 
 A course can be in only one plan on any date. Saving takes a lock on the platform row so two admins cannot create overlapping plans at the same time. The database does not enforce this, so inserts that bypass the model are not covered.
 
@@ -38,3 +38,5 @@ The published [Ados](https://www.parkourparis.fr/horaires-ados), [Kidz](https://
 - Bercy: 19 April to 27 June 2027.
 
 Leave gaps between the published cycles and adult dates after 20 December 2026 unconfigured until confirmed.
+
+The plan backfill uses these published dates for active Parkour Paris courses with matching titles and weekdays. It skips courses with an existing plan that overlaps the published period, and it skips the Saturday adult class because the adult schedule only lists the 19:00–20:30 groups.

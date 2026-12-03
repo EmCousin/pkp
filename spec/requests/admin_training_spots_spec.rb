@@ -47,6 +47,12 @@ describe 'Admin training spots', type: :request do
       get admin_training_spots_path
       expect(response.parsed_body.text).to include('Bercy', 'Latitude 48.837704, longitude 2.379561')
       expect(response.parsed_body.at_css('a[href="https://maps.example/bercy"]')['rel']).to include('noopener')
+      expect(response.parsed_body.at_css("h2 a[href='#{admin_training_spot_path(spot)}']").text).to eq('Bercy')
+
+      get admin_training_spot_path(spot)
+      expect(response.parsed_body.at_css('h1').text).to eq('Bercy')
+      expect(response.parsed_body.text).to include('Latitude 48.837704, longitude 2.379561')
+      expect(response.parsed_body.at_css('a[href="https://maps.example/bercy"]')).to be_present
 
       patch admin_training_spot_path(spot), params: { training_spot: { name: 'Bercy Village', latitude: '', longitude: '', map_url: '' } }
       expect(response).to redirect_to(admin_training_spots_path)
@@ -76,6 +82,8 @@ describe 'Admin training spots', type: :request do
 
       get admin_training_spots_path
       expect(response.body).not_to include('Elsewhere')
+      get admin_training_spot_path(other)
+      expect(response).to have_http_status(:not_found)
       get edit_admin_training_spot_path(other)
       expect(response).to have_http_status(:not_found)
       patch admin_training_spot_path(other), params: { training_spot: { name: 'Hijacked' } }

@@ -2,11 +2,13 @@
 
 module Admin
   class TrainingSpotsController < BaseController
-    before_action :set_training_spot, only: %i[edit update destroy]
+    before_action :set_training_spot, only: %i[show edit update destroy]
 
     def index
       @training_spots = Current.platform.training_spots.order(:name)
     end
+
+    def show; end
 
     def new
       @training_spot = Current.platform.training_spots.new

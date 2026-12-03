@@ -38,6 +38,22 @@ describe 'Dashboard agenda', type: :request do
 
   before { sign_in user }
 
+  it 'shows each course card’s assigned spot and omits it for cancelled or unassigned dates' do
+    subscribe(member, wednesday_course)
+    platform = member.platform
+    spots = %w[Bercy Austerlitz].map { |name| create(:training_spot, platform:, name:) }
+    create(:training_spot_plan, platform:, courses: [wednesday_course],
+                                starts_on: Date.new(2026, 12, 7), ordered_spot_ids: spots.map(&:id))
+    create(:course_unavailability_period, platform:, courses: [wednesday_course],
+                                          starts_on: Date.new(2026, 12, 23), ends_on: Date.new(2026, 12, 23))
+
+    agenda_at
+
+    cards = response.parsed_body.css('td li a')
+    expect(cards.map { |card| card.text.scan(/Bercy|Austerlitz/) }).to eq([[], ['Bercy'], ['Austerlitz'], [], []])
+    expect(cards[3].text).to include('Annulé')
+  end
+
   it 'orders same-day entries with all-day camps first and untimed courses last' do
     later = create(:course, category:, weekday: :mercredi, title: 'Ado B (16:00 - 17:15)')
     earlier = create(:course, category:, weekday: :mercredi, title: 'Kidz (9h30 - 10h45)')

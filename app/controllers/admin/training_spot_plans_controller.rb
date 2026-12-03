@@ -2,7 +2,7 @@
 
 module Admin
   class TrainingSpotPlansController < BaseController
-    MIN_SLOTS = 3
+    MIN_SLOTS = 1
     MAX_SLOTS = 20
 
     before_action :set_training_spot_plan, only: %i[edit update destroy]
@@ -24,13 +24,13 @@ module Admin
 
     def create
       @training_spot_plan = Current.platform.training_spot_plans.new
-      return preview(:new) if params[:add_slot]
+      return preview(:new) if params[:add_slot] || params[:remove_slot]
 
       respond_to_save(:new)
     end
 
     def update
-      return preview(:edit) if params[:add_slot]
+      return preview(:edit) if params[:add_slot] || params[:remove_slot]
 
       respond_to_save(:edit)
     end
@@ -59,13 +59,24 @@ module Admin
       @courses.where(id: training_spot_plan_params[:course_ids]).to_a
     end
 
-    # Reload the form with one more spot field. Nothing is saved.
     def preview(form_action)
-      @training_spot_plan.assign_attributes(training_spot_plan_params.except(:course_ids))
+      @training_spot_plan.assign_attributes(training_spot_plan_params.except(:course_ids, :ordered_spot_ids))
       # Association writers persist immediately on saved records. A preview must not.
       @training_spot_plan.association(:courses).target = selected_courses
-      @slots = [slots_for(@training_spot_plan), params[:slots].to_i + 1].max.clamp(MIN_SLOTS, MAX_SLOTS)
+      @preview_spot_ids = preview_spot_ids
+      @slots = @preview_spot_ids.size.clamp(MIN_SLOTS, MAX_SLOTS)
       render form_action
+    end
+
+    def preview_spot_ids
+      ids = Array(training_spot_plan_params[:ordered_spot_ids]).first(MAX_SLOTS)
+      index = Integer(params[:remove_slot].to_s, 10, exception: false)
+      if index&.between?(0, ids.size - 1)
+        ids.delete_at(index)
+      elsif params[:add_slot] && ids.size < MAX_SLOTS
+        ids << nil
+      end
+      ids
     end
 
     def respond_to_save(form_action)
@@ -88,7 +99,7 @@ module Admin
     end
 
     def slots_for(plan)
-      (plan.ordered_spot_ids.size + 1).clamp(MIN_SLOTS, MAX_SLOTS)
+      plan.ordered_spot_ids.size.clamp(MIN_SLOTS, MAX_SLOTS)
     end
   end
 end

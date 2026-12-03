@@ -25,7 +25,6 @@ class TrainingSpotPlan < ApplicationRecord
   validates_each :courses, if: :platform do |plan, attribute, courses|
     plan.errors.add(attribute, :wrong_platform) unless courses.all? { |course| course.platform == plan.platform }
   end
-  validate :rotation_starts_on_monday
   validate :no_overlapping_plan_for_courses
 
   scope :covering, ->(date) { where(starts_on: ..date, ends_on: date..) }
@@ -62,12 +61,6 @@ class TrainingSpotPlan < ApplicationRecord
 
   def persisted_stops
     stops.reject(&:marked_for_destruction?).sort_by(&:position)
-  end
-
-  def rotation_starts_on_monday
-    return unless starts_on && persisted_stops.size > 1
-
-    errors.add(:starts_on, :must_be_monday) unless starts_on.monday?
   end
 
   def no_overlapping_plan_for_courses

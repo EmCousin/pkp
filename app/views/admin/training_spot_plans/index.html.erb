@@ -27,14 +27,19 @@
         <dl class="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
           <div>
             <dt class="font-medium text-gray-500"><%= TrainingSpotPlan.human_attribute_name(:courses) %></dt>
-            <dd class="mt-1 text-gray-900"><%= plan.courses.map(&:title).sort.to_sentence %></dd>
+            <dd class="mt-1">
+              <%= render 'admin/course_unavailability_periods/courses', courses: plan.courses.sort_by(&:title) %>
+            </dd>
           </div>
           <div>
             <dt class="font-medium text-gray-500"><%= t('.rounds') %></dt>
             <dd class="mt-1">
-              <ol class="list-decimal pl-5 text-gray-900">
+              <ol class="list-decimal divide-y divide-gray-200 rounded-md border border-gray-200 pl-9 text-slate-800">
                 <% plan.stops.each do |stop| %>
-                  <li><%= stop.training_spot.name %></li>
+                  <li>
+                    <%= link_to stop.training_spot.name, admin_training_spot_path(stop.training_spot),
+                                class: "block px-2 py-3 text-sm font-medium text-slate-800 hover:bg-gray-50 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-800" %>
+                  </li>
                 <% end %>
               </ol>
             </dd>
