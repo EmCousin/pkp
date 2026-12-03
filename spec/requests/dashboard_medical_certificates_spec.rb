@@ -26,6 +26,20 @@ describe 'Dashboard medical certificates', type: :request do
 
   before { sign_in user }
 
+  describe 'GET edit' do
+    it 'shows the third step with the certificate actions outside the main form' do
+      get edit_dashboard_subscription_medical_certificate_path(subscription)
+
+      page = Nokogiri::HTML(response.body)
+      expect(response).to have_http_status(:ok)
+      expect(page.text).to include('Étape 3 sur 4 · Certificat médical')
+      expect(page.at_css('label.choice input#subscription_doctor_certified[required]')).to be_present
+      expect(page.at_css('form form')).to be_nil
+      expect(page.at_css('form[action$="/medical_certificate"] input[type=submit]')['value']).to eq('Continuer')
+      expect(page.at_css('form[action$="/medical_certificate"] input[name=_method][value=delete]')).to be_present
+    end
+  end
+
   describe 'PATCH update' do
     it 'requires a new admin validation after the certificate is replaced' do
       subscription.update!(paid_at: Time.current, payment_method: :cash)

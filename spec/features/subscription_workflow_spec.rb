@@ -223,7 +223,7 @@ feature "Subscription Workflow", type: :feature do
     # Accept medical certificate
     check "subscription_doctor_certified"
     attach_file('subscription[medical_certificate]', medical_certificate_dummy_file.path)
-    click_button 'Sauvegarder'
+    click_button 'Continuer'
 
     # After medical certificate, user is redirected to payment page
     expect(page).to have_text('Payer par carte bancaire')
