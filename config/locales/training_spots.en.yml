@@ -1,4 +1,9 @@
 en:
+  dashboard:
+    agenda_entries:
+      show:
+        training_spot: Training spot
+        view_map: View map
   activerecord:
     models:
       training_spot:

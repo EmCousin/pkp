@@ -16,6 +16,13 @@ class TrainingSpot < ApplicationRecord
   validates :map_url, length: { maximum: 2048 }
   validate :map_url_must_be_http, if: :map_url?
 
+  def directions_url
+    return map_url if map_url?
+    return unless latitude? && longitude?
+
+    "https://www.google.com/maps/search/?#{URI.encode_www_form(api: 1, query: "#{latitude.to_s('F')},#{longitude.to_s('F')}")}"
+  end
+
   private
 
   def map_url_must_be_http

@@ -302,7 +302,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.datetime "updated_at", null: false
     t.index ["platform_id", "type", "position"], name: "idx_on_platform_id_type_position_2f4aaad891"
     t.check_constraint "\"position\" > 0", name: "navigation_links_positive_position"
-    t.check_constraint "audience::text = ANY (ARRAY['everyone'::character varying, 'signed_in'::character varying, 'signed_out'::character varying]::text[])", name: "navigation_links_valid_audience"
+    t.check_constraint "audience::text = ANY (ARRAY['everyone'::character varying::text, 'signed_in'::character varying::text, 'signed_out'::character varying::text])", name: "navigation_links_valid_audience"
   end
 
   create_table "subscriptions", force: :cascade do |t|
@@ -368,8 +368,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   create_table "training_spots", force: :cascade do |t|
     t.bigint "platform_id", null: false
     t.string "name", null: false
-    t.decimal "latitude", precision: 9, scale: 6
-    t.decimal "longitude", precision: 9, scale: 6
+    t.decimal "latitude", precision: 10, scale: 7
+    t.decimal "longitude", precision: 10, scale: 7
     t.string "map_url"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

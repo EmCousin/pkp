@@ -361,6 +361,21 @@ describe 'Dashboard agenda', type: :request do
       expect(response.body).to include('reconstituées à partir des inscriptions actuelles')
     end
 
+    it 'shows the spot for the selected week and links to its exact coordinates' do
+      subscribe(member, wednesday_course)
+      platform = member.platform
+      bercy = create(:training_spot, platform:, name: 'Bercy')
+      olympiades = create(:training_spot, platform:, name: 'Olympiades', latitude: '48.8261972', longitude: '2.3650053')
+      create(:training_spot_plan, platform:, courses: [wednesday_course], starts_on: Date.new(2026, 12, 7),
+                                  ordered_spot_ids: [bercy.id, olympiades.id])
+
+      travel_to(today) { get entry_path('2026-12-16', 'course', wednesday_course) }
+
+      expect(response.body).to include('Olympiades')
+      expect(response.body).not_to include('Bercy')
+      expect(response.parsed_body.at_css('a[href*="maps/search"]')['href']).to include('48.8261972%2C2.3650053')
+    end
+
     it 'shows a cancelled occurrence as cancelled' do
       subscribe(member, wednesday_course)
       create(:course_unavailability_period, platform: member.platform, courses: [wednesday_course],

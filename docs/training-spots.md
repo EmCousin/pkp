@@ -20,13 +20,21 @@ A course can be in only one plan on any date. Saving takes a lock on the platfor
 | --- | --- | --- |
 | Bercy | 48.837704 | 2.379561 |
 | Austerlitz | 48.846126 | 2.362819 |
-| Olympiades | not stored | not stored |
+| Olympiades (published Franprix map pin) | 48.8261972 | 2.3650053 |
 
-The Olympiades map link (`https://maps.app.goo.gl/XGDxo3J16UDSFGbx9`) resolves to a Franprix, not the training spot. Store it, if at all, without coordinates and do not treat it as a pin.
+The [published Olympiades map link](https://maps.app.goo.gl/XGDxo3J16UDSFGbx9) resolves to this Franprix pin. These are the shop's coordinates; the site does not identify a separate training area.
 
 Adult classes, published for 2 November to 20 December 2026 only, 7-day steps from Monday 2 November:
 
 - Mixed: Bercy, Austerlitz, Olympiades.
 - Women's: Austerlitz, Olympiades, Bercy.
 
-Other groups use fixed spots per dated cycle, alternating Bercy and Austerlitz. Holidays and adult dates after 20 December 2026 are unpublished, so no plan should cover them until confirmed.
+The published [Ados](https://www.parkourparis.fr/horaires-ados), [Kidz](https://www.parkourparis.fr/horaires-kidz) and [Santé](https://www.parkourparis.fr/horaires-sante) schedules use one spot per cycle:
+
+- Bercy: 7 September to 18 October 2026.
+- Austerlitz: 2 November to 19 December 2026 for Ados; through 20 December for Kidz and Santé.
+- Bercy: 4 January to 7 February 2027.
+- Austerlitz: 22 February to 4 April 2027.
+- Bercy: 19 April to 27 June 2027.
+
+Leave gaps between the published cycles and adult dates after 20 December 2026 unconfigured until confirmed.
