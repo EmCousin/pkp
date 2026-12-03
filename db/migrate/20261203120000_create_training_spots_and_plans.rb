@@ -5,8 +5,8 @@ class CreateTrainingSpotsAndPlans < ActiveRecord::Migration[8.1]
     create_table :training_spots do |t|
       t.references :platform, null: false, foreign_key: true, index: false
       t.string :name, null: false
-      t.decimal :latitude, precision: 9, scale: 6
-      t.decimal :longitude, precision: 9, scale: 6
+      t.decimal :latitude, precision: 10, scale: 7
+      t.decimal :longitude, precision: 10, scale: 7
       t.string :map_url
       t.timestamps
 

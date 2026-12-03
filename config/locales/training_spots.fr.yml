@@ -1,4 +1,9 @@
 fr:
+  dashboard:
+    agenda_entries:
+      show:
+        training_spot: Lieu d’entraînement
+        view_map: Voir la carte
   activerecord:
     models:
       training_spot:

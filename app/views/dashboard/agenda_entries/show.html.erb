@@ -20,6 +20,17 @@
         <dt class="font-semibold"><%= t('.status') %></dt>
         <dd><%= @entry.cancelled ? t('dashboard.agendas.show.cancelled') : t(".status_#{@entry.kind}") %></dd>
       </div>
+      <% if @training_spot %>
+        <div>
+          <dt class="font-semibold"><%= t('.training_spot') %></dt>
+          <dd>
+            <%= @training_spot.name %>
+            <% if (url = @training_spot.directions_url) %>
+              <%= link_to t('.view_map'), url, class: "ml-2 font-medium text-blue-700 underline hover:text-blue-900" %>
+            <% end %>
+          </dd>
+        </div>
+      <% end %>
       <% if @entry.course? && @entry.source.description.present? %>
         <div>
           <dt class="font-semibold"><%= t('.description') %></dt>
