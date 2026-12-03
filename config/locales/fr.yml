@@ -1196,6 +1196,9 @@ fr:
       create:
         success: Inscription créée avec succès !
       create_member: Veuillez renseigner les informations de la personne à inscrire
+      recap:
+        label: Récapitulatif de l'inscription
+        member_details: Voir les informations du membre
       new:
         title: Choisissez vos cours
         lead: Indiquez qui vous inscrivez, puis choisissez ses créneaux.
@@ -1357,6 +1360,9 @@ fr:
         success: "Justificatif de paiement ajouté avec succès !"
     terms:
       edit:
+        title: Conditions d'inscription
+        lead: Lisez la décharge de responsabilité, puis acceptez-la pour continuer.
+        step: Conditions
         year: "Inscription %{year} / %{next_year}"
         responsibility_discharge_title: "Décharge de responsabilité et consentement éclairé"
         responsibility_discharge_health_declaration: "Je certifie être en bonne santé et apte à la pratique du parkour."

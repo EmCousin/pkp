@@ -1,11 +1,5 @@
 <% content_for :title, t('.title') %>
 
-<div class="font-brand mx-auto max-w-xl rounded-2xl bg-canvas px-4 py-6 text-ink sm:px-8">
-  <%= render 'shared/page_header',
-             eyebrow: t('dashboard.terms.edit.year', year: Subscription.current_year, next_year: Subscription.next_year),
-             title: t('.title'),
-             lead: t('.lead'),
-             steps: { current: 1, total: 4, label: t('.step') } %>
-
+<%= enrollment_step(title: t('.title'), lead: t('.lead'), step: 1, step_label: t('.step')) do %>
   <%= render 'form', subscription: @subscription %>
-</div>
+<% end %>
