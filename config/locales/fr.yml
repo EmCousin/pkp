@@ -1196,9 +1196,19 @@ fr:
       create:
         success: Inscription créée avec succès !
       create_member: Veuillez renseigner les informations de la personne à inscrire
+      new:
+        title: Choisissez vos cours
+        lead: Indiquez qui vous inscrivez, puis choisissez ses créneaux.
+        step: Cours
       form:
         or: ou
-        add_member: Nouveau membre
+        member: Membre
+        member_missing: Pas dans la liste ?
+        add_member: Ajouter un membre
+        category: Type de cours
+        courses: Cours
+        errors_title: Votre inscription n'est pas encore valide
+        no_courses_title: Aucun cours disponible
         no_courses_available: Désolé, il n'y a plus de cours %{category_title} disponibles.
         full: Complet
         select_category: Sélectionner une catégorie
