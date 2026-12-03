@@ -1,0 +1,89 @@
+<%= form_with model: [:admin, training_spot_plan], skip_default_ids: false, data: { turbo: false }, class: "space-y-6" do |form| %>
+  <% if training_spot_plan.errors.any? %>
+    <div class="rounded-md border border-red-300 bg-red-50 p-4 text-red-800" role="alert">
+      <h2 class="font-semibold"><%= t('errors.template.header', count: training_spot_plan.errors.count, model: training_spot_plan.model_name.human) %></h2>
+      <ul class="mt-2 list-disc pl-5">
+        <% training_spot_plan.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% field_class = "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
+  <div>
+    <%= form.label :name, class: "block text-sm font-medium text-gray-700" %>
+    <%= form.text_field :name, required: true, class: field_class %>
+  </div>
+  <p id="plan-dates-hint" class="text-sm text-gray-600"><%= t('.dates_hint') %></p>
+  <div class="grid gap-6 sm:grid-cols-2" aria-describedby="plan-dates-hint">
+    <div>
+      <%= form.label :starts_on, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.date_field :starts_on, required: true, class: field_class %>
+    </div>
+    <div>
+      <%= form.label :ends_on, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.date_field :ends_on, required: true, class: field_class %>
+    </div>
+  </div>
+
+  <fieldset class="rounded-lg border border-gray-200 p-5" aria-describedby="plan-courses-hint">
+    <legend class="px-2 font-semibold text-gray-900"><%= TrainingSpotPlan.human_attribute_name(:courses) %></legend>
+    <p id="plan-courses-hint" class="mt-2 text-sm text-gray-600"><%= t('.courses_hint') %></p>
+    <%= hidden_field_tag 'training_spot_plan[course_ids][]', '' %>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <% @courses.each do |course| %>
+        <label class="flex items-start gap-3 rounded-md p-2 hover:bg-gray-50">
+          <%= check_box_tag 'training_spot_plan[course_ids][]', course.id, training_spot_plan.course_ids.include?(course.id),
+                            id: "training_spot_plan_course_ids_#{course.id}",
+                            class: "mt-1 h-4 w-4 shrink-0 rounded border-gray-300 text-slate-800 focus:ring-slate-800" %>
+          <span class="min-w-0 text-sm leading-6 text-gray-900">
+            <span class="block font-medium"><%= course.title %></span>
+            <span class="block text-gray-500"><%= course.category.title %></span>
+          </span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset class="rounded-lg border border-gray-200 p-5" aria-describedby="plan-rounds-hint">
+    <legend class="px-2 font-semibold text-gray-900"><%= t('.rounds') %></legend>
+    <p id="plan-rounds-hint" class="mt-2 text-sm text-gray-600"><%= t('.rounds_hint') %></p>
+    <% if @training_spots.empty? %>
+      <p class="mt-4 text-sm text-gray-700">
+        <%= t('.no_spots') %> <%= link_to t('.create_spot'), new_admin_training_spot_path, class: "font-medium text-slate-800 underline hover:text-slate-600" %>
+      </p>
+    <% end %>
+    <%= hidden_field_tag :slots, @slots %>
+    <% selected = @preview_spot_ids || training_spot_plan.ordered_spot_ids %>
+    <ol class="mt-4 space-y-3">
+      <% @slots.times do |index| %>
+        <li>
+          <%= label_tag "training_spot_plan_ordered_spot_ids_#{index}", t('.round', number: index + 1), class: "block text-sm font-medium text-gray-700" %>
+          <div class="flex flex-wrap items-center gap-2">
+            <%= select_tag 'training_spot_plan[ordered_spot_ids][]',
+                           options_from_collection_for_select(@training_spots, :id, :name, selected[index]&.to_i),
+                           include_blank: t('.choose_spot'), id: "training_spot_plan_ordered_spot_ids_#{index}",
+                           class: "#{field_class} min-w-0 flex-1" %>
+            <% if @slots > 1 %>
+              <%= button_tag t('.remove_round'), name: 'remove_slot', value: index, formnovalidate: true,
+                             aria: { label: t('.remove_week', number: index + 1) },
+                             class: "rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+    <div class="mt-4">
+      <% if @slots < TrainingSpotPlan::MAX_SLOTS %>
+        <%= button_tag t('.add_round'), name: 'add_slot', value: '1', formnovalidate: true,
+                       class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="flex items-center justify-end gap-4">
+    <%= link_to t('defaults.cancel'), admin_training_spot_plans_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+    <%= form.submit t('defaults.save'), class: "rounded-md bg-slate-800 px-4 py-2 text-white hover:bg-slate-900" %>
+  </div>
+<% end %>

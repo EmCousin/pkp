@@ -1,0 +1,55 @@
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <%= render 'admin/training_spots/header', title: t('.title'), description: t('.description') %>
+  <div class="flex flex-wrap justify-end gap-3 my-6">
+    <%= link_to t('.spots'), admin_training_spots_path,
+                class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+    <%= link_to t('.new'), new_admin_training_spot_plan_path,
+                class: "inline-flex items-center justify-center shrink-0 px-4 py-2 rounded-md bg-slate-800 text-white hover:bg-slate-900" %>
+  </div>
+
+  <div class="space-y-4">
+    <% @training_spot_plans.each do |plan| %>
+      <article class="bg-white border border-gray-200 rounded-lg p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-semibold text-gray-900"><%= plan.name %></h2>
+            <p class="text-sm text-gray-600">
+              <%= t('.dates', starts_on: l(plan.starts_on, format: :long), ends_on: l(plan.ends_on, format: :long)) %>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <%= link_to t('defaults.edit'), edit_admin_training_spot_plan_path(plan),
+                        class: "inline-flex items-center px-3 py-1.5 border border-yellow-600 text-yellow-600 hover:bg-yellow-50 text-sm rounded-md" %>
+            <%= button_to t('defaults.destroy'), admin_training_spot_plan_path(plan), method: :delete,
+                          class: "px-3 py-1.5 border border-red-600 text-red-600 hover:bg-red-50 text-sm rounded-md" %>
+          </div>
+        </div>
+        <dl class="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
+          <div>
+            <dt class="font-medium text-gray-500"><%= TrainingSpotPlan.human_attribute_name(:courses) %></dt>
+            <dd class="mt-1">
+              <%= render 'admin/course_unavailability_periods/courses', courses: plan.courses.sort_by(&:title) %>
+            </dd>
+          </div>
+          <div>
+            <dt class="font-medium text-gray-500"><%= t('.rounds') %></dt>
+            <dd class="mt-1">
+              <ol class="list-decimal divide-y divide-gray-200 rounded-md border border-gray-200 pl-9 text-slate-800">
+                <% plan.stops.each do |stop| %>
+                  <li>
+                    <%= link_to stop.training_spot.name, admin_training_spot_path(stop.training_spot),
+                                class: "block px-2 py-3 text-sm font-medium text-slate-800 hover:bg-gray-50 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-800" %>
+                  </li>
+                <% end %>
+              </ol>
+            </dd>
+          </div>
+        </dl>
+      </article>
+    <% end %>
+
+    <% if @training_spot_plans.empty? %>
+      <p class="bg-white border border-gray-200 rounded-lg p-5 text-gray-600"><%= t('.empty') %></p>
+    <% end %>
+  </div>
+</div>

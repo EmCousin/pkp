@@ -1,0 +1,106 @@
+en:
+  dashboard:
+    agenda_entries:
+      show:
+        training_spot: Training spot
+        view_map: View map
+  activerecord:
+    models:
+      training_spot:
+        one: Training spot
+        other: Training spots
+      training_spot_plan:
+        one: Spot plan
+        other: Spot plans
+    attributes:
+      training_spot:
+        name: Name
+        latitude: Latitude
+        longitude: Longitude
+        map_url: Map link
+      training_spot_plan:
+        name: Name
+        starts_on: Start date
+        ends_on: End date
+        courses: Courses
+        stops: Spots
+    errors:
+      models:
+        training_spot:
+          attributes:
+            map_url:
+              invalid: must be a complete http or https address
+        training_spot_plan:
+          attributes:
+            courses:
+              wrong_platform: must belong to this platform
+              overlapping: "already have a spot on these dates through: %{plans}"
+            ends_on:
+              greater_than_or_equal_to: must be on or after the start date
+        training_spot_plan_stop:
+          attributes:
+            training_spot:
+              wrong_platform: must belong to this platform
+  layouts:
+    navbar:
+      training_spots: Training spots
+  admin:
+    training_spots:
+      index:
+        title: Training spots
+        description: Record the venues where classes take place. They are then used to build the seasonal rotation plans.
+        new: New spot
+        plans: Spot plans
+        coordinates: "Latitude %{latitude}, longitude %{longitude}"
+        no_coordinates: No coordinates
+        map: View on map
+        empty: No spots. Use "New spot" to add one.
+      new:
+        title: New spot
+        description: Enter the spot name. Coordinates and the map link are optional.
+      edit:
+        title: Edit spot
+        description: Adjust the name, coordinates or map link of the spot.
+      form:
+        coordinates_hint: Enter latitude and longitude together, in decimal degrees (for example 48.837704 and 2.379561), or leave both empty.
+        map_url_hint: Complete address starting with http:// or https://. Check that it points to the training spot itself.
+      create:
+        success: Spot created
+      update:
+        success: Spot updated
+      destroy:
+        success: Spot deleted
+        in_use: This spot is used by a plan. Remove it from the plan first.
+    training_spot_plans:
+      index:
+        title: Spot plans
+        description: A plan says where one or more courses train between two dates. With several spots, the spot changes every week in the order given.
+        new: New plan
+        spots: Spots
+        dates: From %{starts_on} to %{ends_on}
+        rounds: Spots, week by week
+        empty: No plans. Use "New plan" to create one.
+      new:
+        title: New plan
+        description: Choose the dates, the courses and the spots in week order.
+      edit:
+        title: Edit plan
+        description: Adjust the dates, courses or spot order. Changes apply as soon as you save.
+      form:
+        dates_hint: The first spot applies from the start date through Sunday. The rotation changes spots each Monday until the end date.
+        courses_hint: Tick at least one course. Every weekday of a plan's week shares the same spot. A course cannot be in two plans with overlapping dates.
+        rounds: Spots
+        rounds_hint: One spot fixes it for the whole period. Several spots alternate each week in this order, then start over. Leave unused fields empty.
+        round: "Week %{number}"
+        add_round: Add a spot
+        choose_spot: Choose a spot
+        remove_round: Remove
+        remove_week: "Remove the spot for week %{number}"
+        no_spots: No spot is recorded yet.
+        create_spot: Create a spot
+      create:
+        success: Plan created
+      update:
+        success: Plan updated
+      destroy:
+        success: Plan deleted

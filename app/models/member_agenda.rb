@@ -22,7 +22,7 @@ class MemberAgenda
     members = user.members.active.where(platform:).with_attached_avatar
     subscriptions = Subscription.confirmed.where(member: members)
                                 .includes(:camp, courses: :course_unavailability_periods)
-    new(members:, subscriptions:, month:)
+    new(platform:, members:, subscriptions:, month:)
   end
 
   def self.parse_month(value)
@@ -32,7 +32,8 @@ class MemberAgenda
 
   def self.month_param(date) = date.strftime('%Y-%m')
 
-  def initialize(members:, subscriptions:, month: nil, today: Time.find_zone!(PARIS).today)
+  def initialize(platform:, members:, subscriptions:, month: nil, today: Time.find_zone!(PARIS).today)
+    @platform = platform
     @members_by_id = members.index_by(&:id)
     @subscriptions = subscriptions.to_a
     @today = today
@@ -56,6 +57,16 @@ class MemberAgenda
     entries.find { |entry| entry.kind.to_s == kind && entry.source_id == source_id && entry.starts_on == starts_on }
   end
 
+  def training_spot_for(entry)
+    return unless entry.course? && !entry.cancelled
+
+    training_plans_by_course.fetch(entry.source_id, []).each do |assignment|
+      spot = assignment.training_spot_plan.spot_on(entry.starts_on)
+      return spot if spot
+    end
+    nil
+  end
+
   def calendar_days
     dates = window.begin.beginning_of_week(:monday)..window.end.end_of_week(:monday)
     days = entries_by_day
@@ -63,6 +74,15 @@ class MemberAgenda
   end
 
   private
+
+  def training_plans_by_course
+    @training_plans_by_course ||= begin
+      course_ids = entries.select(&:course?).map(&:source_id).uniq
+      plans = @platform.training_spot_plans.where(starts_on: ..window.end, ends_on: window.begin..)
+      TrainingSpotPlanCourse.where(course_id: course_ids, training_spot_plan: plans)
+                            .includes(training_spot_plan: { stops: :training_spot }).group_by(&:course_id)
+    end
+  end
 
   def minutes_for(entry)
     return -1 if entry.camp?

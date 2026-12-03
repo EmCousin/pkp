@@ -27,6 +27,8 @@ class Course < ApplicationRecord
   has_many :discovery_sessions, dependent: :restrict_with_error
   has_many :course_unavailabilities, dependent: :destroy
   has_many :course_unavailability_periods, through: :course_unavailabilities
+  has_many :training_spot_plan_courses, dependent: :destroy
+  has_many :training_spot_plans, through: :training_spot_plan_courses
 
   enum :weekday, lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 7
 
