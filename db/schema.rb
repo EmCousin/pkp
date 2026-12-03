@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -334,6 +334,50 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.index ["year"], name: "index_subscriptions_on_year"
   end
 
+  create_table "training_spot_plan_courses", force: :cascade do |t|
+    t.bigint "training_spot_plan_id", null: false
+    t.bigint "course_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["course_id"], name: "index_training_spot_plan_courses_on_course_id"
+    t.index ["training_spot_plan_id", "course_id"], name: "index_training_spot_plan_courses_on_plan_and_course", unique: true
+  end
+
+  create_table "training_spot_plan_stops", force: :cascade do |t|
+    t.bigint "training_spot_plan_id", null: false
+    t.bigint "training_spot_id", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["training_spot_id"], name: "index_training_spot_plan_stops_on_training_spot_id"
+    t.index ["training_spot_plan_id", "position"], name: "index_training_spot_plan_stops_on_plan_and_position", unique: true
+    t.check_constraint "\"position\" > 0", name: "training_spot_plan_stops_positive_position"
+  end
+
+  create_table "training_spot_plans", force: :cascade do |t|
+    t.bigint "platform_id", null: false
+    t.string "name", null: false
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["platform_id", "starts_on", "ends_on"], name: "idx_on_platform_id_starts_on_ends_on_0bae2c08cf"
+    t.check_constraint "starts_on <= ends_on", name: "training_spot_plans_valid_dates"
+  end
+
+  create_table "training_spots", force: :cascade do |t|
+    t.bigint "platform_id", null: false
+    t.string "name", null: false
+    t.decimal "latitude", precision: 9, scale: 6
+    t.decimal "longitude", precision: 9, scale: 6
+    t.string "map_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "platform_id, lower((name)::text)", name: "index_training_spots_on_platform_and_name", unique: true
+    t.check_constraint "(latitude IS NULL) = (longitude IS NULL)", name: "training_spots_coordinates_together"
+    t.check_constraint "latitude >= '-90'::integer::numeric AND latitude <= 90::numeric AND longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "training_spots_coordinates_in_range"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "address"
     t.boolean "admin", default: false, null: false
@@ -395,4 +439,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   add_foreign_key "subscriptions", "discovery_sessions"
   add_foreign_key "subscriptions", "members"
   add_foreign_key "subscriptions", "subscriptions", column: "parent_subscription_id"
+  add_foreign_key "training_spot_plan_courses", "courses"
+  add_foreign_key "training_spot_plan_courses", "training_spot_plans"
+  add_foreign_key "training_spot_plan_stops", "training_spot_plans"
+  add_foreign_key "training_spot_plan_stops", "training_spots"
+  add_foreign_key "training_spot_plans", "platforms"
+  add_foreign_key "training_spots", "platforms"
 end
