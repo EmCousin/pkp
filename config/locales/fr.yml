@@ -1196,6 +1196,9 @@ fr:
       create:
         success: Inscription créée avec succès !
       create_member: Veuillez renseigner les informations de la personne à inscrire
+      recap:
+        label: Récapitulatif de l'inscription
+        member_details: Voir les informations du membre
       new:
         title: Choisissez vos cours
         lead: Indiquez qui vous inscrivez, puis choisissez ses créneaux.
@@ -1213,6 +1216,7 @@ fr:
         full: Complet
         select_category: Sélectionner une catégorie
       payment_tabs:
+        label: Moyen de paiement
         payment_by_card: Payer par carte bancaire
         upload_payment_proof: Joindre un justificatif
     members:
@@ -1289,6 +1293,11 @@ fr:
         need_help_description: Si vous continuez à rencontrer des difficultés, n'hésitez pas à nous contacter.
         retry_payment: Réessayer le paiement
       new:
+        page_title: Paiement
+        step: Paiement
+        no_javascript_title: Le paiement par carte nécessite JavaScript
+        no_javascript: "Activez JavaScript pour payer par carte, ou réglez par virement :"
+        pay_by_transfer: Voir les coordonnées pour le virement
         title: Payer par carte bancaire
         payment_by_card: Paiement par carte bancaire
         pay: Payer %{amount}
@@ -1303,6 +1312,10 @@ fr:
         error: Une erreur est survenue. Votre carte n'a pas été débitée. Si le problème persiste, contactez-nous.
         already_paid: Votre commande est déjà payée. Votre carte n'a donc pas été débitée.
     medical_certificates:
+      edit:
+        title: Certificat médical
+        lead: Attestez avoir un certificat médical et joignez-le si vous l'avez déjà.
+        step: Certificat médical
       form:
         explanation: Pour valider votre inscription, vous devez avoir un certificat médical autorisant la pratique du Parkour délivré par un médecin.
         doctor_certified: Je certifie avoir un certificat médical pour cette inscription
@@ -1357,6 +1370,9 @@ fr:
         success: "Justificatif de paiement ajouté avec succès !"
     terms:
       edit:
+        title: Conditions d'inscription
+        lead: Lisez la décharge de responsabilité, puis acceptez-la pour continuer.
+        step: Conditions
         year: "Inscription %{year} / %{next_year}"
         responsibility_discharge_title: "Décharge de responsabilité et consentement éclairé"
         responsibility_discharge_health_declaration: "Je certifie être en bonne santé et apte à la pratique du parkour."

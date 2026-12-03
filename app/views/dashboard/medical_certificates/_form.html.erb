@@ -1,50 +1,48 @@
 <% medical_certificate = Subscriptions::MedicalCertificate.new(subscription:) %>
-<%= form_for subscription,
-             url: dashboard_subscription_medical_certificate_path(subscription),
-             html: { class: "mt-6 animate-slide-in-from-left animation-duration-500" } do |form| %>
-  <div class="bg-white rounded-xl shadow p-6 flex flex-col justify-center">
-    <p class="mt-2 mb-6">
-      <%= t('.explanation') %>
-    </p>
+<section class="card">
+  <%= form_for subscription, url: dashboard_subscription_medical_certificate_path(subscription) do |form| %>
+    <p><%= t('.explanation') %></p>
 
-    <div class="flex items-center space-x-3 mb-6">
-      <%= form.switch :doctor_certified, required: true %>
-      <%= form.label :doctor_certified, t('.doctor_certified'), class: "block font-medium text-gray-700" %>
-    </div>
-
-    <div class="w-full mb-6">
-      <label class="block text-gray-700 font-medium mb-2" for="medical_certificate">
-        <%= t('dashboard.subscription.upload_medical_certificate') %>
-      </label>
-      <div class="flex items-center space-x-4">
-        <%= form.file_field :medical_certificate, accept: ".pdf,.jpg,.jpeg,.png", class: "block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition" %>
-        <% if medical_certificate.valid? %>
-          <%= link_to t('dashboard.subscription.download_medical_certificate'), url_for(medical_certificate.attachment), target: "_blank", class: "text-indigo-600 hover:underline text-sm" %>
-        <% end %>
-      </div>
-      <p class="text-xs text-gray-500 mt-1">
-        <%= t('dashboard.payment_proofs.form.accepted_formats', default: "Formats acceptés : PDF, JPG, JPEG, PNG") %>
-      </p>
-      <p class="text-xs text-gray-500 mt-1">
-        <%= t('.you_can_upload_it_later') %>
-      </p>
-      <% if subscription.medical_certificate.attached? %>
-        <p class="mt-2">
-          <%= button_to t('dashboard.subscription.delete_medical_certificate'),
-              dashboard_subscription_medical_certificate_path(subscription),
-              method: :delete,
-              data: { turbo_confirm: t('dashboard.subscription.delete_medical_certificate_confirmation') },
-              class: "bg-transparent text-red-600 hover:underline text-sm p-0" %>
-        </p>
+    <div class="choice-list mt-5">
+      <%= form.label :doctor_certified, class: 'choice' do %>
+        <%= form.check_box :doctor_certified, required: true, class: 'checkbox' %>
+        <span class="font-medium"><%= t('.doctor_certified') %></span>
       <% end %>
     </div>
+    <%= form.error_for :doctor_certified %>
 
-    <div class="flex flex-col sm:flex-row gap-3 w-full justify-center">
-      <%= link_to t('defaults.back'),
-                  :dashboard,
-                  class: "inline-flex justify-center items-center px-6 py-2 border border-gray-300 shadow-sm text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-800" %>
-      <%= form.submit t('defaults.save'),
-                      class: "inline-flex justify-center items-center px-6 py-2 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-indigo-700 hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-700" %>
+    <div class="field mt-5">
+      <%= form.label :medical_certificate, t('dashboard.subscription.upload_medical_certificate'), class: 'label' %>
+      <%= form.file_field :medical_certificate,
+                          accept: '.pdf,.jpg,.jpeg,.png',
+                          aria: { describedby: 'medical_certificate_hint' },
+                          class: 'focus-ring block w-full rounded-lg border-[1.5px] border-dashed border-control bg-white p-3 text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-brand-soft file:px-3 file:py-2 file:font-semibold file:text-brand-ink' %>
+      <span id="medical_certificate_hint" class="hint">
+        <span class="block"><%= t('dashboard.payment_proofs.form.accepted_formats') %></span>
+        <span class="mt-1 block"><%= t('.you_can_upload_it_later') %></span>
+      </span>
+      <%= form.error_for :medical_certificate %>
     </div>
-  </div>
-<% end %>
+
+    <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <%= link_to t('defaults.back'), :dashboard, class: 'btn btn-secondary' %>
+      <%= form.submit t('defaults.continue'), class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+
+  <%# Outside the main form: button_to renders its own form, and forms cannot nest. %>
+  <% if medical_certificate.valid? || subscription.medical_certificate.attached? %>
+    <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-sm">
+      <% if medical_certificate.valid? %>
+        <%= link_to t('dashboard.subscription.download_medical_certificate'), url_for(medical_certificate.attachment), target: '_blank', rel: 'noopener', class: 'link' %>
+      <% end %>
+      <% if subscription.medical_certificate.attached? %>
+        <%= button_to t('dashboard.subscription.delete_medical_certificate'),
+                      dashboard_subscription_medical_certificate_path(subscription),
+                      method: :delete,
+                      data: { turbo_confirm: t('dashboard.subscription.delete_medical_certificate_confirmation') },
+                      class: 'focus-ring rounded-sm font-medium text-danger underline underline-offset-2' %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

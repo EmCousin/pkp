@@ -218,7 +218,7 @@ feature "Subscription Workflow", type: :feature do
 
     # Accept terms
     check "subscription_terms_accepted"
-    click_button 'Sauvegarder'
+    click_button 'Continuer'
 
     # After accepting terms, user is redirected to medical certificate page
     expect(page).to have_text('Pour valider votre inscription, vous devez avoir un certificat médical autorisant la pratique du Parkour délivré par un médecin.')
@@ -226,7 +226,7 @@ feature "Subscription Workflow", type: :feature do
     # Accept medical certificate
     check "subscription_doctor_certified"
     attach_file('subscription[medical_certificate]', medical_certificate_dummy_file.path)
-    click_button 'Sauvegarder'
+    click_button 'Continuer'
 
     # After medical certificate, user is redirected to payment page
     expect(page).to have_text('Payer par carte bancaire')
@@ -282,7 +282,7 @@ feature "Subscription Workflow", type: :feature do
     click_link 'Joindre un justificatif'
     expect(page).to have_text('Joindre un justificatif de paiement')
     attach_file('subscription[payment_proof]', avatar.path) # dummy file
-    click_button 'Sauvegarder'
+    click_button 'Continuer'
 
     expect(page).to have_text('Justificatif de paiement ajouté avec succès')
   end
