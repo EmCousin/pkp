@@ -1,130 +1,95 @@
-<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-  <div class="max-w-md w-full space-y-8">
-    <div>
-      <h1 class="mt-6 text-center text-3xl font-extrabold text-amber-500">
-        <%= t('.title') %>
-      </h1>
-      <div class="mt-2 border-b border-gray-300"></div>
+<% content_for :title, t('.title') %>
+
+<%= auth_page(title: t('.title')) do %>
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: 'card' }) do |f| %>
+    <%= render 'devise/shared/error_messages', resource: resource %>
+
+    <div class="field">
+      <%= f.label :first_name, class: 'label' %>
+      <%= f.text_field :first_name, autocomplete: 'given-name', class: 'input' %>
+      <%= f.error_for :first_name, full_messages: true %>
     </div>
 
-    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "mt-8 space-y-6" }) do |f| %>
-      <%= render "devise/shared/error_messages", resource: resource %>
+    <div class="field">
+      <%= f.label :last_name, class: 'label' %>
+      <%= f.text_field :last_name, autocomplete: 'family-name', class: 'input' %>
+      <%= f.error_for :last_name, full_messages: true %>
+    </div>
 
-      <div class="space-y-6">
-        <div>
-          <%= f.label :first_name, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.text_field :first_name, autocomplete: "given-name",
-              class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-          <%= f.error_for :first_name, full_messages: true %>
-        </div>
+    <div class="field">
+      <%= f.label :email, class: 'label' %>
+      <%= f.email_field :email, autofocus: true, autocomplete: 'email', class: 'input' %>
+      <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+        <span class="hint"><%= t('.currently_waiting_confirmation_for_email', email: resource.unconfirmed_email) %></span>
+      <% end %>
+      <%= f.error_for :email, full_messages: true %>
+    </div>
 
-        <div>
-          <%= f.label :last_name, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.text_field :last_name, autocomplete: "family-name",
-              class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-          <%= f.error_for :last_name, full_messages: true %>
-        </div>
+    <div class="field">
+      <%= f.label :phone_number, class: 'label' %>
+      <%= f.telephone_field :phone_number, autocomplete: 'tel', class: 'input' %>
+      <%= f.error_for :phone_number, full_messages: true %>
+    </div>
 
-        <div>
-          <%= f.label :email, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.email_field :email, autofocus: true, autocomplete: "email",
-              class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-          <%= f.error_for :email, full_messages: true %>
-        </div>
+    <div class="field">
+      <%= f.label :address, class: 'label' %>
+      <%= f.text_field :address, autocomplete: 'street-address', class: 'input' %>
+      <%= f.error_for :address, full_messages: true %>
+    </div>
 
-        <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-          <div class="text-sm text-gray-500">
-            <%= t('.currently_waiting_confirmation_for_email', email: resource.unconfirmed_email) %>
-          </div>
-        <% end %>
+    <div class="grid gap-x-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div class="field">
+        <%= f.label :zip_code, class: 'label' %>
+        <%= f.text_field :zip_code, autocomplete: 'postal-code', class: 'input' %>
+        <%= f.error_for :zip_code, full_messages: true %>
+      </div>
 
-        <div>
-          <%= f.label :phone_number, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.telephone_field :phone_number,
-              class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-          <%= f.error_for :phone_number, full_messages: true %>
-        </div>
+      <div class="field">
+        <%= f.label :city, class: 'label' %>
+        <%= f.text_field :city, autocomplete: 'address-level2', class: 'input' %>
+        <%= f.error_for :city, full_messages: true %>
+      </div>
+    </div>
 
-        <div>
-          <%= f.label :address, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.text_field :address,
-              class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-          <%= f.error_for :address, full_messages: true %>
-        </div>
+    <div class="field">
+      <%= f.label :country, class: 'label' %>
+      <%= f.collection_select :country, countries_by_name, :code, :name, { include_blank: true },
+                              required: true, class: 'input' %>
+      <%= f.error_for :country, full_messages: true %>
+    </div>
 
-        <div>
-          <%= f.label :zip_code, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.text_field :zip_code,
-              class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-          <%= f.error_for :zip_code, full_messages: true %>
-        </div>
+    <div class="field">
+      <%= f.label :password, class: 'label' %>
+      <%= f.password_field :password, autocomplete: 'new-password', class: 'input', aria: { describedby: 'password-hint' } %>
+      <span id="password-hint" class="hint"><%= t('.leave_blank_if_you_don_t_want_to_change_it').upcase_first %></span>
+      <%= f.error_for :password, full_messages: true %>
+    </div>
 
-        <div>
-          <%= f.label :city, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.text_field :city,
-              class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-          <%= f.error_for :city, full_messages: true %>
-        </div>
+    <div class="field">
+      <%= f.label :current_password, class: 'label' %>
+      <%= f.password_field :current_password, autocomplete: 'current-password', class: 'input', aria: { describedby: 'current-password-hint' } %>
+      <span id="current-password-hint" class="hint"><%= t('.we_need_your_current_password_to_confirm_your_changes').upcase_first %></span>
+      <%= f.error_for :current_password, full_messages: true %>
+    </div>
 
-        <div>
-          <%= f.label :country, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.collection_select :country, countries_by_name, :code, :name, { include_blank: true },
-              required: true,
-              class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white" %>
-          <%= f.error_for :country, full_messages: true %>
-        </div>
+    <%= f.submit t('defaults.save'), class: 'btn btn-primary btn-block' %>
+  <% end %>
 
-        <div>
-          <%= f.label :password, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.password_field :password,
-                               autocomplete: "new-password",
-                               class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-          <p class="mt-2 text-sm text-gray-500">
-            <%= t('.leave_blank_if_you_don_t_want_to_change_it').capitalize %>
-          </p>
-          <%= f.error_for :password, full_messages: true %>
-        </div>
-
-        <div>
-          <%= f.label :current_password, class: "block text-sm font-medium text-gray-700" %>
-          <%= f.password_field :current_password,
-                               autocomplete: "current-password",
-                               class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-          <p class="mt-2 text-sm text-gray-500">
-            <%= t('.we_need_your_current_password_to_confirm_your_changes').capitalize %>
-          </p>
-          <%= f.error_for :current_password, full_messages: true %>
-        </div>
-
-        <%= f.submit t('defaults.save'),
-                     class: "w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-800" %>
+  <section class="card mt-6" aria-labelledby="cancel-account-title">
+    <h2 id="cancel-account-title" class="text-lg font-semibold"><%= t('.cancel_my_account') %></h2>
+    <p class="mt-1 text-[15px] text-muted">
+      <%= t('.click_below_to_delete_your_account') %>
+      <strong class="text-ink"><%= t('.warning_cannot_be_undone') %></strong>
+    </p>
+    <% if resource.destroyable? %>
+      <%= button_to t('.cancel_my_account'), registration_path(resource_name),
+                    form: { class: 'mt-4', data: { turbo_confirm: t('.are_you_sure') } },
+                    method: :delete,
+                    class: 'btn btn-danger btn-block' %>
+    <% else %>
+      <div class="mt-4">
+        <%= alert_tag(tone: :warning) { t('.finalized_event_registration') } %>
       </div>
     <% end %>
-
-    <div class="mt-6 space-y-4">
-      <%= render "devise/shared/links" %>
-
-      <div class="pt-4 border-t border-gray-200">
-        <h3 class="text-lg font-medium text-gray-900"><%= t('.cancel_my_account') %></h3>
-
-        <div class="text-sm mt-2 p-4 mb-4 text-sm text-red-700 bg-red-100 rounded-lg dark:bg-red-200 dark:text-red-800" role="alert">
-          <span>
-            <%= t('.click_below_to_delete_your_account') %>
-            <b><%= t('.warning_cannot_be_undone') %></b>
-          </span>
-
-          <div class="mt-2">
-            <% if resource.destroyable? %>
-              <%= button_to t('.cancel_my_account'), registration_path(resource_name),
-                            form: { data: { turbo_confirm: t('.are_you_sure') } },
-                            method: :delete,
-                            class: "flex items-center w-full px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500" %>
-            <% else %>
-              <p><%= t('.finalized_event_registration') %></p>
-            <% end %>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+  </section>
+<% end %>
