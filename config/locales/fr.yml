@@ -1306,6 +1306,10 @@ fr:
         error: Une erreur est survenue. Votre carte n'a pas été débitée. Si le problème persiste, contactez-nous.
         already_paid: Votre commande est déjà payée. Votre carte n'a donc pas été débitée.
     medical_certificates:
+      edit:
+        title: Certificat médical
+        lead: Attestez avoir un certificat médical et joignez-le si vous l'avez déjà.
+        step: Certificat médical
       form:
         explanation: Pour valider votre inscription, vous devez avoir un certificat médical autorisant la pratique du Parkour délivré par un médecin.
         doctor_certified: Je certifie avoir un certificat médical pour cette inscription
