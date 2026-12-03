@@ -1,16 +1,13 @@
-<div class="flex justify-center mb-8">
-  <%= link_to t('.payment_by_card'),
-              [:new, :dashboard, subscription, :payment],
-              class: class_names(
-                "flex-1 py-3 rounded-l-lg text-center text-lg font-semibold hover:bg-slate-900 transition cursor-pointer",
-                "bg-white text-slate-800" => controller_name == 'payments',
-                "bg-slate-800 text-white" => controller_name == 'payment_proofs'
-              ) %>
-  <%= link_to t('.upload_payment_proof'),
-              [:edit, :dashboard, subscription, :payment_proof],
-              class: class_names(
-                "flex-1 py-3 rounded-r-lg text-center text-lg font-semibold border border-l-0 border-slate-200 hover:bg-slate-100 transition cursor-pointer",
-                "bg-slate-800 text-white" => controller_name == 'payments',
-                "bg-white text-slate-800" => controller_name == 'payment_proofs'
-              ) %>
-</div>
+<%# locals: (subscription:) -%>
+<nav class="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-line bg-white p-1" aria-label="<%= t('.label') %>">
+  <% [
+       [t('.payment_by_card'), [:new, :dashboard, subscription, :payment], controller_name == 'payments'],
+       [t('.upload_payment_proof'), [:edit, :dashboard, subscription, :payment_proof], controller_name == 'payment_proofs']
+     ].each do |label, path, current| %>
+    <%= link_to label, path,
+                aria: { current: (current ? 'page' : nil) },
+                class: class_names('focus-ring rounded-lg px-3 py-2.5 text-center text-[15px] font-semibold',
+                                   'bg-ink text-white' => current,
+                                   'text-muted hover:bg-canvas hover:text-ink' => !current) %>
+  <% end %>
+</nav>
