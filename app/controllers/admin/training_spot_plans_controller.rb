@@ -2,9 +2,6 @@
 
 module Admin
   class TrainingSpotPlansController < BaseController
-    MIN_SLOTS = 1
-    MAX_SLOTS = 20
-
     before_action :set_training_spot_plan, only: %i[edit update destroy]
     before_action :set_form_choices, only: %i[new create edit update]
 
@@ -15,11 +12,11 @@ module Admin
 
     def new
       @training_spot_plan = Current.platform.training_spot_plans.new
-      @slots = MIN_SLOTS
+      @slots = @training_spot_plan.slot_count
     end
 
     def edit
-      @slots = slots_for(@training_spot_plan)
+      @slots = @training_spot_plan.slot_count
     end
 
     def create
@@ -64,16 +61,16 @@ module Admin
       # Association writers persist immediately on saved records. A preview must not.
       @training_spot_plan.association(:courses).target = selected_courses
       @preview_spot_ids = preview_spot_ids
-      @slots = @preview_spot_ids.size.clamp(MIN_SLOTS, MAX_SLOTS)
+      @slots = @preview_spot_ids.size.clamp(TrainingSpotPlan::MIN_SLOTS, TrainingSpotPlan::MAX_SLOTS)
       render form_action
     end
 
     def preview_spot_ids
-      ids = Array(training_spot_plan_params[:ordered_spot_ids]).first(MAX_SLOTS)
+      ids = Array(training_spot_plan_params[:ordered_spot_ids]).first(TrainingSpotPlan::MAX_SLOTS)
       index = Integer(params[:remove_slot].to_s, 10, exception: false)
       if index&.between?(0, ids.size - 1)
         ids.delete_at(index)
-      elsif params[:add_slot] && ids.size < MAX_SLOTS
+      elsif params[:add_slot] && ids.size < TrainingSpotPlan::MAX_SLOTS
         ids << nil
       end
       ids
@@ -83,7 +80,7 @@ module Admin
       if save_plan
         redirect_to admin_training_spot_plans_path, notice: t('.success'), status: :see_other
       else
-        @slots = [slots_for(@training_spot_plan), params[:slots].to_i].max.clamp(MIN_SLOTS, MAX_SLOTS)
+        @slots = [@training_spot_plan.slot_count, params[:slots].to_i].max.clamp(TrainingSpotPlan::MIN_SLOTS, TrainingSpotPlan::MAX_SLOTS)
         render form_action, status: :unprocessable_content
       end
     end
@@ -96,10 +93,6 @@ module Admin
         @training_spot_plan.courses = selected_courses
         @training_spot_plan.save.tap { |saved| raise ActiveRecord::Rollback unless saved }
       end
-    end
-
-    def slots_for(plan)
-      plan.ordered_spot_ids.size.clamp(MIN_SLOTS, MAX_SLOTS)
     end
   end
 end

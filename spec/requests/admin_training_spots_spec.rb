@@ -68,6 +68,18 @@ describe 'Admin training spots', type: :request do
       expect(response.parsed_body.at_css('[role=alert]').text).to include('Nom', 'Latitude', 'Longitude', 'Lien vers la carte')
     end
 
+    it 'omits a stored map URL that bypassed validation' do
+      spot = create(:training_spot, platform:)
+      spot.update_column(:map_url, 'javascript:alert(1)')
+
+      [admin_training_spots_path, admin_training_spot_path(spot)].each do |path|
+        get path
+
+        expect(response.parsed_body.css('main a[href^="javascript:"]')).to be_empty
+        expect(response.parsed_body.text).not_to include('Voir sur la carte')
+      end
+    end
+
     it 'refuses to delete a spot used by a plan' do
       plan = create(:training_spot_plan, platform:)
 

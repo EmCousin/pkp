@@ -18,8 +18,8 @@
             <p class="text-sm text-gray-600">
               <%= spot.latitude ? t('.coordinates', latitude: spot.latitude.to_s('F'), longitude: spot.longitude.to_s('F')) : t('.no_coordinates') %>
             </p>
-            <% if spot.map_url? %>
-              <p class="text-sm"><%= link_to t('.map'), spot.map_url, rel: 'noopener noreferrer', class: "font-medium text-slate-800 underline hover:text-slate-600" %></p>
+            <% if (url = spot.safe_directions_url) %>
+              <p class="text-sm"><%= link_to t('.map'), url, rel: 'noopener noreferrer', class: "font-medium text-slate-800 underline hover:text-slate-600" %></p>
             <% end %>
           </div>
           <div class="flex flex-wrap items-center gap-3 shrink-0">

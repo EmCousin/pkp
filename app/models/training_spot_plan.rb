@@ -8,6 +8,9 @@
 # course group therefore shares the same place, and a group that rotates in a
 # different order (women's classes, for instance) gets its own plan.
 class TrainingSpotPlan < ApplicationRecord
+  MIN_SLOTS = 1
+  MAX_SLOTS = 20
+
   belongs_to :platform
   has_many :training_spot_plan_courses, dependent: :destroy
   has_many :courses, through: :training_spot_plan_courses
@@ -50,6 +53,10 @@ class TrainingSpotPlan < ApplicationRecord
 
   def ordered_spot_ids
     persisted_stops.map(&:training_spot_id)
+  end
+
+  def slot_count
+    ordered_spot_ids.size.clamp(MIN_SLOTS, MAX_SLOTS)
   end
 
   def ordered_spot_ids=(ids)

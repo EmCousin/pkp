@@ -12,7 +12,7 @@
         <%= t('admin.training_spots.index.no_coordinates') %>
       <% end %>
     </p>
-    <% if (url = @training_spot.directions_url) %>
+    <% if (url = @training_spot.safe_directions_url) %>
       <p class="mt-2 text-sm"><%= link_to t('admin.training_spots.index.map'), url, rel: 'noopener noreferrer', class: "font-medium text-slate-800 underline hover:text-slate-600" %></p>
     <% end %>
     <div class="mt-6 flex flex-wrap items-center gap-3">

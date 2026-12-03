@@ -75,7 +75,7 @@
       <% end %>
     </ol>
     <div class="mt-4">
-      <% if @slots < Admin::TrainingSpotPlansController::MAX_SLOTS %>
+      <% if @slots < TrainingSpotPlan::MAX_SLOTS %>
         <%= button_tag t('.add_round'), name: 'add_slot', value: '1', formnovalidate: true,
                        class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
       <% end %>
