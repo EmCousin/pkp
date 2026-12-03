@@ -1,4 +1,4 @@
-<%# locals: (subscription:) -%>
+<%# locals: (subscription:, details_open: false) -%>
 <% member = subscription.member %>
 <section class="card mb-4" aria-label="<%= t('.label') %>">
   <div class="flex items-center gap-3">
@@ -40,7 +40,7 @@
     </ul>
   <% end %>
 
-  <details class="mt-3 border-t border-line pt-3">
+  <details class="mt-3 border-t border-line pt-3" <%= "open" if details_open %>>
     <summary class="link inline cursor-pointer text-sm"><%= t('.member_details') %></summary>
     <dl class="mt-3 grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
       <% [

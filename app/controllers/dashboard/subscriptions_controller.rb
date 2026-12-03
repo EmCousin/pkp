@@ -29,7 +29,7 @@ module Dashboard
     private
 
     def set_subscription
-      @subscription = current_user.subscriptions.for_platform(Current.platform).not_archived.find_by(id: params[:id])
+      @subscription = current_user.subscriptions.for_platform(Current.platform).not_archived.find(params.expect(:id))
     end
 
     def subscription_params

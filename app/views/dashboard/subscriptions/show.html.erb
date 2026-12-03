@@ -1,7 +1,18 @@
-<div class="w-full max-w-2xl mx-auto px-4 py-8">
-  <%= render 'dashboard/subscriptions/details', subscription: @subscription %>
+<% content_for :title, t('.title') %>
+<% eyebrow = @subscription.is_a?(AnnualSubscription) ? t('dashboard.terms.edit.year', year: @subscription.year, next_year: @subscription.year + 1) : @subscription.description %>
 
-  <div class="flex justify-center mt-8 bg-white rounded-lg shadow p-6">
-    <%= @subscription.qr_code_svg.html_safe %>
+<%= enrollment_step(title: t('.title'), eyebrow:) do %>
+  <%= render 'dashboard/subscriptions/recap', subscription: @subscription, details_open: true %>
+
+  <section class="card text-center" aria-labelledby="qr-code-title">
+    <h2 id="qr-code-title" class="text-lg font-semibold"><%= t('.qr_code_title') %></h2>
+    <p class="mt-1 text-[15px] text-muted"><%= t('.qr_code_hint') %></p>
+    <div class="mx-auto mt-4 w-full max-w-64 [&>svg]:h-auto [&>svg]:w-full">
+      <%= @subscription.qr_code_svg.html_safe %>
+    </div>
+  </section>
+
+  <div class="mt-6">
+    <%= link_to t('.back_to_dashboard'), dashboard_path, class: 'btn btn-secondary btn-block' %>
   </div>
-</div>
+<% end %>

@@ -3,13 +3,13 @@
     {
       "warning_type": "Cross-Site Scripting",
       "warning_code": 2,
-      "fingerprint": "f54f4b9533d5a62fcfcc7b75c46e97594e32c246dd18c5b9b66d20dd5b047b75",
+      "fingerprint": "126ad8060dceddf20b1845d1a3f1db5bfb1b8c8623cd9164802dfb3240df649e",
       "check_name": "CrossSiteScripting",
       "message": "Unescaped model attribute",
       "file": "app/views/dashboard/subscriptions/show.html.erb",
-      "line": 5,
+      "line": 11,
       "link": "https://brakemanscanner.org/docs/warning_types/cross_site_scripting",
-      "code": "current_user.subscriptions.for_platform(Current.platform).not_archived.find_by(:id => params[:id]).qr_code_svg",
+      "code": "current_user.subscriptions.for_platform(Current.platform).not_archived.find(params.expect(:id)).qr_code_svg",
       "render_path": [
         {
           "type": "controller",
