@@ -1,0 +1,101 @@
+fr:
+  activerecord:
+    models:
+      training_spot:
+        one: Lieu d'entraînement
+        other: Lieux d'entraînement
+      training_spot_plan:
+        one: Plan de lieux
+        other: Plans de lieux
+    attributes:
+      training_spot:
+        name: Nom
+        latitude: Latitude
+        longitude: Longitude
+        map_url: Lien vers la carte
+      training_spot_plan:
+        name: Nom
+        starts_on: Date de début
+        ends_on: Date de fin
+        courses: Cours concernés
+        stops: Lieux
+    errors:
+      models:
+        training_spot:
+          attributes:
+            map_url:
+              invalid: doit être une adresse http ou https complète
+        training_spot_plan:
+          attributes:
+            courses:
+              wrong_platform: doivent appartenir à cette plateforme
+              overlapping: "ont déjà un lieu défini sur ces dates par : %{plans}"
+            starts_on:
+              must_be_monday: doit être un lundi lorsque le plan alterne plusieurs lieux
+            ends_on:
+              greater_than_or_equal_to: doit être postérieure ou égale à la date de début
+        training_spot_plan_stop:
+          attributes:
+            training_spot:
+              wrong_platform: doit appartenir à cette plateforme
+  layouts:
+    navbar:
+      training_spots: Lieux d'entraînement
+  admin:
+    training_spots:
+      index:
+        title: Lieux d'entraînement
+        description: Enregistrez les salles et les lieux où se déroulent les cours. Ils servent ensuite à composer les plans de rotation par saison.
+        new: Nouveau lieu
+        plans: Plans de lieux
+        coordinates: "Latitude %{latitude}, longitude %{longitude}"
+        no_coordinates: Pas de coordonnées
+        map: Voir sur la carte
+        empty: Aucun lieu. Utilisez « Nouveau lieu » pour en ajouter un.
+      new:
+        title: Nouveau lieu
+        description: Indiquez le nom du lieu. Les coordonnées et le lien de carte sont facultatifs.
+      edit:
+        title: Modifier le lieu
+        description: Ajustez le nom, les coordonnées ou le lien de carte du lieu.
+      form:
+        coordinates_hint: Renseignez la latitude et la longitude ensemble, en degrés décimaux (par exemple 48.837704 et 2.379561), ou laissez les deux champs vides.
+        map_url_hint: Adresse complète commençant par http:// ou https://. Vérifiez qu'elle pointe bien vers le lieu d'entraînement.
+      create:
+        success: Lieu créé
+      update:
+        success: Lieu mis à jour
+      destroy:
+        success: Lieu supprimé
+        in_use: Ce lieu est utilisé par un plan. Retirez-le d'abord du plan.
+    training_spot_plans:
+      index:
+        title: Plans de lieux
+        description: Un plan indique où s'entraînent un ou plusieurs cours entre deux dates. Avec plusieurs lieux, le lieu change chaque semaine dans l'ordre indiqué.
+        new: Nouveau plan
+        spots: Lieux
+        dates: Du %{starts_on} au %{ends_on}
+        rounds: Lieux, semaine par semaine
+        empty: Aucun plan. Utilisez « Nouveau plan » pour en créer un.
+      new:
+        title: Nouveau plan
+        description: Choisissez les dates, les cours et les lieux dans l'ordre des semaines.
+      edit:
+        title: Modifier le plan
+        description: Ajustez les dates, les cours ou l'ordre des lieux. Les changements s'appliquent dès la sauvegarde.
+      form:
+        dates_hint: "Pour alterner plusieurs lieux, la date de début doit être un lundi : elle ouvre la semaine 1. Un plan avec un seul lieu peut commencer un autre jour. Les dates hors du plan n'ont aucun lieu défini."
+        courses_hint: Cochez au moins un cours. Tous les jours de la semaine d'un même plan ont le même lieu. Un cours ne peut pas figurer dans deux plans aux dates qui se chevauchent.
+        rounds: Lieux
+        rounds_hint: Un seul lieu le fixe pour toute la période. Plusieurs lieux alternent chaque semaine dans cet ordre, puis reprennent au début. Laissez vide les champs inutiles.
+        round: "Semaine %{number}"
+        add_round: Ajouter un lieu
+        add_round_hint: Ce bouton recharge le formulaire avec un champ de plus, sans sauvegarder le plan.
+        no_spots: Aucun lieu n'est encore enregistré.
+        create_spot: Créer un lieu
+      create:
+        success: Plan créé
+      update:
+        success: Plan mis à jour
+      destroy:
+        success: Plan supprimé
