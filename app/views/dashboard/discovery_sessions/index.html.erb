@@ -1,113 +1,104 @@
-<div class="max-w-6xl mx-auto px-4 py-8">
-  <div class="mb-8 text-center">
-    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-amber-600"><%= t('.eyebrow') %></p>
-    <h1 class="mt-2 text-3xl font-bold text-gray-900"><%= t('.title') %></h1>
-    <p class="mt-3 text-gray-600"><%= t('.description') %></p>
-  </div>
+<% content_for :title, t('.title') %>
+<% current_step = @presenter.course ? 3 : (@presenter.category ? 2 : 1) %>
+<% step_labels = [t('.step_category'), t('.step_course'), t('.step_date')] %>
 
-  <div class="grid gap-3 sm:grid-cols-3 mb-8">
-    <%= tag.div class: 'rounded-lg border border-amber-300 bg-amber-50 p-4' do %>
-      <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-sm font-bold text-white">1</span>
-      <span class="ml-2 text-sm font-medium text-gray-800"><%= t('.step_category') %></span>
-    <% end %>
-    <%= tag.div class: class_names('rounded-lg border p-4',
-                                   'border-amber-300 bg-amber-50' => @presenter.category,
-                                   'border-gray-200 bg-white' => !@presenter.category) do %>
-      <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-sm font-bold text-white">2</span>
-      <span class="ml-2 text-sm font-medium text-gray-800"><%= t('.step_course') %></span>
-    <% end %>
-    <%= tag.div class: class_names('rounded-lg border p-4',
-                                   'border-amber-300 bg-amber-50' => @presenter.course,
-                                   'border-gray-200 bg-white' => !@presenter.course) do %>
-      <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-sm font-bold text-white">3</span>
-      <span class="ml-2 text-sm font-medium text-gray-800"><%= t('.step_date') %></span>
-    <% end %>
-  </div>
-
-  <section class="mb-8">
-    <h2 class="text-lg font-semibold text-gray-900 mb-4"><%= t('.choose_category') %></h2>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <% @presenter.categories.each do |category| %>
-        <%= link_to dashboard_discovery_sessions_path(category_id: category.id),
-            class: class_names('rounded-xl border p-5 transition hover:-translate-y-0.5 hover:shadow-md',
-                               'border-amber-500 bg-amber-50 ring-2 ring-amber-200' => category == @presenter.category,
-                               'border-gray-200 bg-white hover:border-amber-300' => category != @presenter.category) do %>
-          <h3 class="font-semibold text-gray-900"><%= category.title %></h3>
-          <p class="mt-1 text-sm text-gray-500"><%= t('.courses_count', count: category.courses.discoverable.count) %></p>
-        <% end %>
-      <% end %>
+<%= enrollment_step(title: t('.title'), eyebrow: t('.eyebrow'), lead: t('.description')) do %>
+  <% if @presenter.categories.any? %>
+    <div class="mb-4">
+      <%= steps_tag(current: current_step, total: 3, label: step_labels[current_step - 1]) %>
     </div>
-  </section>
+
+    <section class="mb-4" aria-labelledby="discovery-categories">
+      <h2 id="discovery-categories" class="mb-2 font-semibold"><%= t('.choose_category') %></h2>
+      <ul class="choice-list">
+        <% @presenter.categories.each do |category| %>
+          <li class="choice p-0">
+            <%= link_to dashboard_discovery_sessions_path(category_id: category.id),
+                        aria: { current: ('true' if category == @presenter.category) },
+                        class: class_names('focus-ring flex w-full items-center justify-between gap-3 p-3.5', 'bg-brand-soft' => category == @presenter.category) do %>
+              <span>
+                <span class="choice-title"><%= category.title %></span>
+                <span class="choice-meta"><%= t('.courses_count', count: category.courses.discoverable.count) %></span>
+              </span>
+              <% if category == @presenter.category %>
+                <%= badge_tag t('.selected'), tone: :brand %>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 
   <% if @presenter.category %>
-    <section class="mb-8 border-t border-gray-200 pt-8">
-      <h2 class="text-lg font-semibold text-gray-900 mb-4"><%= t('.choose_course') %></h2>
-      <div class="grid gap-4 sm:grid-cols-2">
+    <section class="mb-4" aria-labelledby="discovery-courses">
+      <h2 id="discovery-courses" class="mb-2 font-semibold"><%= t('.choose_course') %></h2>
+      <ul class="choice-list">
         <% @presenter.courses.each do |course| %>
-          <%= link_to dashboard_discovery_sessions_path(category_id: @presenter.category.id, course_id: course.id),
-              class: class_names('rounded-xl border p-5 transition hover:shadow-md',
-                                 'border-amber-500 bg-amber-50 ring-2 ring-amber-200' => course == @presenter.course,
-                                 'border-gray-200 bg-white hover:border-amber-300' => course != @presenter.course) do %>
-            <div class="flex items-start justify-between gap-4">
-              <div>
-                <h3 class="font-semibold text-gray-900"><%= course.title %></h3>
-                <p class="mt-1 text-sm capitalize text-gray-500"><%= course.weekday %></p>
-              </div>
-              <div class="text-right text-sm">
-                <p class="font-semibold text-gray-900"><%= number_to_currency(course.discovery_price, unit: '€') %></p>
-                <p class="text-gray-500"><%= t('.places', count: course.discovery_capacity) %></p>
-              </div>
-            </div>
-          <% end %>
+          <li class="choice p-0">
+            <%= link_to dashboard_discovery_sessions_path(category_id: @presenter.category.id, course_id: course.id),
+                        aria: { current: ('true' if course == @presenter.course) },
+                        class: class_names('focus-ring flex w-full items-center justify-between gap-3 p-3.5', 'bg-brand-soft' => course == @presenter.course) do %>
+              <span>
+                <span class="choice-title"><%= course.title %></span>
+                <span class="choice-meta capitalize"><%= course.weekday %></span>
+              </span>
+              <span class="text-right text-sm">
+                <span class="block font-semibold"><%= number_to_euros(course.discovery_price) %></span>
+                <span class="block text-muted"><%= t('.places', count: course.discovery_capacity) %></span>
+              </span>
+            <% end %>
+          </li>
         <% end %>
-      </div>
+      </ul>
     </section>
   <% end %>
 
   <% if @presenter.course %>
-    <section class="mb-10 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-6 sm:p-8">
-      <h2 class="text-xl font-semibold text-gray-900"><%= t('.choose_date', course: @presenter.course.title) %></h2>
-      <p class="mt-2 text-sm text-gray-600"><%= t('.date_hint', weekday: @presenter.course.weekday) %></p>
+    <section class="card mb-4" aria-labelledby="discovery-date">
+      <h2 id="discovery-date" class="font-semibold"><%= t('.choose_date', course: @presenter.course.title) %></h2>
+      <p class="mt-1 text-[15px] text-muted"><%= t('.date_hint', weekday: @presenter.course.weekday) %></p>
       <% if @presenter.discovery_dates.any? %>
-        <%= form_with url: dashboard_discovery_sessions_path, method: :post, class: 'mt-6 flex flex-col gap-4 sm:flex-row sm:items-end' do |form| %>
+        <%= form_with url: dashboard_discovery_sessions_path, method: :post, class: 'mt-4' do |form| %>
           <%= form.hidden_field :course_id, value: @presenter.course.id %>
-          <div class="flex-1">
-            <%= form.label :occurs_on, t('.date_label'), class: 'block text-sm font-medium text-gray-700 mb-1' %>
+          <div class="field">
+            <%= form.label :occurs_on, t('.date_label'), for: 'occurs_on', class: 'label' %>
             <%= form.select :occurs_on,
-                @presenter.discovery_dates.map { |date| [l(date, format: :long), date.iso8601] },
-                { include_blank: false, selected: @presenter.discovery_dates.first.iso8601 },
-                class: 'block w-full rounded-lg border-gray-300 bg-white px-4 py-3 shadow-sm focus:border-amber-500 focus:ring-amber-500' %>
+                            @presenter.discovery_dates.map { |date| [l(date, format: :long), date.iso8601] },
+                            { include_blank: false, selected: @presenter.discovery_dates.first.iso8601 },
+                            id: 'occurs_on', class: 'input' %>
           </div>
-          <%= form.submit t('.continue'), class: 'rounded-lg bg-amber-500 px-6 py-3 font-semibold text-white hover:bg-amber-600' %>
+          <%= form.submit t('.continue'), class: 'btn btn-primary btn-block' %>
         <% end %>
       <% else %>
-        <p class="mt-5 rounded-lg bg-gray-100 p-4 text-sm text-gray-600"><%= t('.no_dates') %></p>
+        <div class="mt-4"><%= alert_tag { t('.no_dates') } %></div>
       <% end %>
     </section>
   <% end %>
 
   <% if @presenter.discovery_sessions.any? %>
-    <section class="border-t border-gray-200 pt-8">
-      <h2 class="text-lg font-semibold text-gray-900 mb-4"><%= t('.scheduled_sessions') %></h2>
-      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <section class="mt-8" aria-labelledby="discovery-scheduled">
+      <h2 id="discovery-scheduled" class="mb-3 text-lg font-semibold"><%= t('.scheduled_sessions') %></h2>
+      <ul class="space-y-3">
         <% @presenter.discovery_sessions.each do |discovery_session| %>
-          <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-amber-600"><%= discovery_session.discovery_session_date %></p>
-            <h3 class="mt-2 text-lg font-semibold text-gray-900"><%= discovery_session.course.title %></h3>
-            <div class="mt-5 flex items-end justify-between">
-              <div>
-                <p class="font-semibold text-gray-900"><%= number_to_currency(discovery_session.price, unit: '€') %></p>
-                <p class="text-xs text-gray-500"><%= t('.remaining_places', count: discovery_session.available_slots) %></p>
-              </div>
-              <%= link_to t('.view'), [:dashboard, discovery_session], class: 'px-3 py-2 rounded-md bg-amber-500 text-white text-sm font-medium hover:bg-amber-600' %>
+          <li class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="text-sm font-semibold text-brand-ink"><%= discovery_session.discovery_session_date %></p>
+              <h3 class="font-semibold"><%= discovery_session.course.title %></h3>
+              <p class="text-sm text-muted">
+                <%= number_to_euros(discovery_session.price) %> · <%= t('.remaining_places', count: discovery_session.available_slots) %>
+              </p>
             </div>
-          </div>
+            <%= link_to t('.view'), [:dashboard, discovery_session], class: 'btn btn-secondary px-4 py-2 text-sm' %>
+          </li>
         <% end %>
-      </div>
+      </ul>
     </section>
   <% end %>
 
   <% if @presenter.categories.empty? && @presenter.discovery_sessions.empty? %>
-    <p class="bg-white rounded-lg p-8 text-center text-gray-500"><%= t('.empty') %></p>
+    <section class="card text-center">
+      <p class="text-muted"><%= t('.empty') %></p>
+    </section>
   <% end %>
-</div>
+<% end %>
