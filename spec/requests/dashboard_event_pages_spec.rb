@@ -22,6 +22,22 @@ describe 'Camp and discovery session pages', type: :request do
       expect(card.at_css('a.btn')['href']).to eq(dashboard_camp_path(camp))
     end
 
+    it 'shows the camp cover picture on its card' do
+      camp.cover_picture.attach(io: Rails.root.join('spec/support/file_examples/avatar.jpg').open, filename: 'cover.jpg')
+
+      get dashboard_camps_path
+
+      expect(response.parsed_body.at_css('ul li.card > img')['src']).to include('cover.jpg')
+    end
+
+    it 'keeps a placeholder in place of a missing cover picture' do
+      get dashboard_camps_path
+
+      card = response.parsed_body.at_css('ul li.card')
+      expect(card.at_css('> img')).to be_nil
+      expect(card.at_css('> div[aria-hidden=true] svg')).to be_present
+    end
+
     it 'offers the only eligible member as the primary action' do
       get dashboard_camp_path(camp)
 
