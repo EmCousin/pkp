@@ -51,10 +51,7 @@
           <%= button_to t('defaults.destroy'),
               [:admin, @member],
               method: :delete,
-              data: {
-                controller: :confirm,
-                confirm_message_value: t('defaults.are_you_sure')
-              },
+              form: { data: { turbo_confirm: t('defaults.are_you_sure') } },
               class: "px-3 py-1.5 border border-red-600 text-red-600 hover:bg-red-50 text-sm rounded-md" %>
         <% end %>
       </div>

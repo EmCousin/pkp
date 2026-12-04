@@ -47,15 +47,16 @@
             <%= button_to t('.remove_from_course'),
                 unlink_course_admin_subscription_path(subscription.id, course_id: @course.id),
                 method: :delete,
-                data: {
-                  controller: :confirm,
-                  confirm_message_value: t(
-                    '.remove_from_course_are_you_sure',
-                    member_full_name: subscription.member.full_name,
-                    course_title: @course.title
-                  ),
-                  turbo_frame: :course_subscriptions
+                form: {
+                  data: {
+                    turbo_confirm: t(
+                      '.remove_from_course_are_you_sure',
+                      member_full_name: subscription.member.full_name,
+                      course_title: @course.title
+                    )
+                  }
                 },
+                data: { turbo_frame: :course_subscriptions },
                 class: "w-full text-left px-4 py-2 text-sm text-red-700 hover:bg-red-50" %>
           </div>
         </details>
