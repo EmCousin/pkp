@@ -346,6 +346,11 @@ fr:
         title: Titre
         min_age: Âge minimum
         max_age: Âge maximum
+      pricing:
+        name: Nom
+        starts_at: Début
+        ends_at: Fin
+        prices_string: Prix
       platform:
         name: Nom
         medical_certificate_validity_seasons: Nombre de saisons de validité du certificat médical
@@ -727,6 +732,7 @@ fr:
         pricings_description: Définissez des périodes et des tarifs par nombre de cours (séparés par des virgules).
         add_pricing: Ajouter un tarif
         remove_pricing: Supprimer
+        prices_hint: "Un prix par nombre de cours, séparés par des virgules : 1 cours, 2 cours, 3 cours…"
       create:
         success: Catégorie créée
       update:
@@ -752,6 +758,10 @@ fr:
         inactive: Inactif
       show:
         new_subscription: Nouvelle inscription
+        results:
+          zero: Aucun résultat
+          one: "%{count} résultat"
+          other: "%{count} résultats"
         create_attendance_sheet: "Feuille de présence"
       subscription:
         remove_from_course: Retirer du cours

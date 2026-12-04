@@ -1,120 +1,91 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-  <div class="mb-8">
-    <h1 class="text-2xl text-center font-bold mb-4 text-amber-500 flex items-center justify-center gap-4">
-      <%= link_to '←', [:admin, @course.previous], title: @course.previous.title, class: "hover:text-amber-600" %>
-      <%= @course.title %>
-      <%= link_to '→', [:admin, @course.next], title: @course.next.title, class: "hover:text-amber-600" %>
-    </h1>
-    <div class="border-b border-gray-200"></div>
-  </div>
+<% content_for :title, @course.title %>
+<% actions = capture do %>
+  <%= link_to t('defaults.edit'), [:edit, :admin, @course], class: 'btn btn-secondary btn-sm' %>
+  <%= button_to t('defaults.destroy'), [:admin, @course], method: :delete,
+                form: { data: { turbo_confirm: t('defaults.are_you_sure') } },
+                class: 'btn btn-danger btn-sm' %>
+<% end %>
 
-  <div class="bg-white shadow-sm rounded-lg p-6">
-    <div class="flex justify-end mb-6 gap-2">
-      <%= link_to t('defaults.edit'),
-          [:edit, :admin, @course],
-          class: "px-3 py-1.5 border border-yellow-600 text-yellow-600 hover:bg-yellow-50 text-sm rounded-md" %>
+<%= admin_page(title: @course.title, eyebrow: @course.category.title, actions:) do %>
+  <nav class="mb-4 flex flex-wrap justify-between gap-2 text-sm" aria-label="<%= Course.model_name.human.pluralize %>">
+    <%= link_to "← #{@course.previous.title}", [:admin, @course.previous], class: 'link' %>
+    <%= link_to "#{@course.next.title} →", [:admin, @course.next], class: 'link' %>
+  </nav>
 
-      <%= button_to t('defaults.destroy'),
-          [:admin, @course],
-          method: :delete,
-          form: { data: { turbo_confirm: t('defaults.are_you_sure') } },
-          class: "px-3 py-1.5 border border-red-600 text-red-600 hover:bg-red-50 text-sm rounded-md" %>
-    </div>
-
-    <div class="space-y-4">
+  <section class="card" aria-label="<%= @course.title %>">
+    <% if @course.description.present? %>
+      <p class="text-[15px]"><%= @course.description %></p>
+    <% end %>
+    <dl class="<%= 'mt-4 ' if @course.description.present? %>grid grid-cols-2 gap-4 text-[15px] sm:grid-cols-4">
       <div>
-        <span class="font-medium text-gray-700"><%= Course.human_attribute_name(:title) %> :</span>
-        <span class="ml-1"><%= @course.title %></span>
+        <dt class="text-sm text-muted"><%= Course.human_attribute_name(:weekday) %></dt>
+        <dd class="capitalize"><%= @course.weekday %></dd>
       </div>
-
       <div>
-        <span class="font-medium text-gray-700"><%= Course.human_attribute_name(:description) %> :</span>
-        <div class="mt-1"><%= @course.description %></div>
+        <dt class="text-sm text-muted"><%= Course.human_attribute_name(:category_id) %></dt>
+        <dd><%= link_to @course.category.title, [:admin, @course.category], class: 'link' %></dd>
       </div>
+      <div>
+        <dt class="text-sm text-muted"><%= Course.human_attribute_name(:capacity) %></dt>
+        <dd><%= @course.capacity %></dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted"><%= Course.human_attribute_name(:availability) %></dt>
+        <dd><%= @course.availability %></dd>
+      </div>
+    </dl>
+  </section>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div>
-          <span class="font-medium text-gray-700"><%= Course.human_attribute_name(:capacity) %> :</span>
-          <span class="ml-1"><%= @course.capacity %></span>
-        </div>
-
-        <div>
-          <span class="font-medium text-gray-700"><%= Course.human_attribute_name(:availability) %> :</span>
-          <span class="ml-1"><%= @course.availability %></span>
-        </div>
-
-        <div>
-          <span class="font-medium text-gray-700"><%= Course.human_attribute_name(:category_id) %> :</span>
-          <span class="ml-1"><%= @course.category.title %></span>
-        </div>
-
-        <div>
-          <span class="font-medium text-gray-700"><%= Course.human_attribute_name(:weekday) %> :</span>
-          <span class="ml-1"><%= @course.weekday %></span>
-        </div>
+  <section class="mt-8" aria-labelledby="course-subscriptions">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="course-subscriptions" class="text-lg font-semibold"><%= Subscription.model_name.human.pluralize %></h2>
+      <div class="flex flex-wrap gap-2">
+        <% if @course.features_attendance_sheet? %>
+          <%= button_to t('.create_attendance_sheet'), admin_course_attendance_sheets_path(@course), class: 'btn btn-secondary btn-sm' %>
+        <% end %>
+        <%= link_to t('.new_subscription', resource: Subscription.model_name.human.downcase),
+                    new_admin_subscription_path(course_ids: @course.id), class: 'btn btn-primary btn-sm' %>
       </div>
     </div>
 
-    <div class="flex flex-col sm:flex-row justify-end items-center gap-4 mt-8 pt-6 border-t">
-      <%= link_to t('defaults.back'),
-          :back,
-          class: "text-gray-600 hover:text-gray-900" %>
-
-      <% if @course.features_attendance_sheet? %>
-        <%= button_to t('.create_attendance_sheet'),
-                      admin_course_attendance_sheets_path(@course),
-                      class: "w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md" %>
-      <% end %>
-
-      <%= link_to t('.new_subscription', resource: Subscription.model_name.human.downcase),
-          new_admin_subscription_path(course_ids: @course.id),
-          class: "w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-md text-center" %>
-    </div>
-
-    <%= form_with url: [:admin, @course],
-        local: true,
-        method: :get,
-        class: "mt-8" do |f| %>
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <%= f.select :status,
-            subscriptions_status_select_options(params[:status]),
-            { include_blank: Subscription.human_attribute_name(:status) },
-            class: 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white' %>
-
-        <%= f.select :year,
-            subscriptions_year_select_options(params[:year]),
-            { include_blank: Subscription.human_attribute_name(:year) },
-            class: 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white' %>
-
-        <%= f.select :level,
-            subscriptions_level_select_options(params[:level]),
-            { include_blank: Member.human_attribute_name(:level) },
-            class: 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white' %>
-
-        <div class="flex items-end">
-          <%= f.submit t('defaults.filter'),
-              class: "bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md w-full sm:w-auto" %>
+    <%= form_with url: [:admin, @course], local: true, method: :get, class: 'card mb-4' do |f| %>
+      <div class="grid gap-x-4 sm:grid-cols-3">
+        <div class="field">
+          <%= f.label :status, Subscription.human_attribute_name(:status), class: 'label', for: 'course_filter_status' %>
+          <%= f.select :status, subscriptions_status_select_options(params[:status]), { include_blank: t('admin.subscriptions.index.filters.all') },
+                       id: 'course_filter_status', class: 'input' %>
         </div>
+        <div class="field">
+          <%= f.label :year, Subscription.human_attribute_name(:year), class: 'label', for: 'course_filter_year' %>
+          <%= f.select :year, subscriptions_year_select_options(params[:year]), { include_blank: t('admin.subscriptions.index.filters.all') },
+                       id: 'course_filter_year', class: 'input' %>
+        </div>
+        <div class="field">
+          <%= f.label :level, Member.human_attribute_name(:level), class: 'label', for: 'course_filter_level' %>
+          <%= f.select :level, subscriptions_level_select_options(params[:level]), { include_blank: t('admin.subscriptions.index.filters.all') },
+                       id: 'course_filter_level', class: 'input' %>
+        </div>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-muted" role="status"><%= t('.results', count: @subscriptions.size) %></p>
+        <%= f.submit t('defaults.filter'), class: 'btn btn-secondary', name: nil %>
       </div>
     <% end %>
-
-    <div class="mt-4 text-sm text-gray-600">
-      <%= @subscriptions.size %> résultat(s)
-    </div>
 
     <%= turbo_frame_tag :course_subscriptions do %>
       <% if @subscriptions.empty? %>
-        <div class="text-center py-12">
-          <%= link_to t('.new_subscription'),
-              new_admin_subscription_path,
-              class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md",
-              data: { turbo_frame: '_top' } %>
-        </div>
+        <section class="card text-center">
+          <p class="text-muted"><%= t('admin.subscriptions.index.no_subscriptions') %></p>
+        </section>
       <% else %>
-        <div class="grid grid-cols-1 gap-4 mt-4">
-          <%= render partial: "admin/courses/subscription", collection: @subscriptions %>
+        <div class="space-y-3">
+          <%= render partial: 'admin/courses/subscription', collection: @subscriptions %>
         </div>
       <% end %>
     <% end %>
+  </section>
+
+  <div class="mt-6">
+    <%= link_to t('defaults.back'), :back, class: 'btn btn-secondary' %>
   </div>
-</div>
+<% end %>
