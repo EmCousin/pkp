@@ -1,26 +1,15 @@
-<div class="min-h-screen bg-gray-50 py-8">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between mb-6">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900"><%= t('.title', default: 'Catégories') %></h1>
-        <p class="text-gray-600 mt-1"><%= t('.description', default: 'Gérez les catégories et leurs grilles tarifaires.') %></p>
-      </div>
-      <div class="flex flex-wrap justify-end gap-3">
-        <% if @missing_pricing_categories_count.positive? %>
-          <%= button_to t('.renew_pricings', season: "#{@pricing_year - 1}-#{@pricing_year}"),
-                        renew_pricings_admin_categories_path,
-                        method: :post,
-                        form: { data: { turbo_confirm: t('.renew_pricings_confirm') } },
-                        class: "inline-flex items-center px-4 py-2 border border-amber-300 text-sm font-medium rounded-md text-amber-900 bg-amber-50 hover:bg-amber-100" %>
-        <% end %>
-        <%= link_to t('.new_category', default: 'Nouvelle catégorie'), new_admin_category_path,
-                    class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-slate-800 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-800" %>
-      </div>
-    </div>
+<% content_for :title, t('.title', default: 'Catégories') %>
+<% actions = capture do %>
+  <% if @missing_pricing_categories_count.positive? %>
+    <%= button_to t('.renew_pricings', season: "#{@pricing_year - 1}-#{@pricing_year}"), renew_pricings_admin_categories_path,
+                  method: :post, form: { data: { turbo_confirm: t('.renew_pricings_confirm') } },
+                  class: 'btn btn-secondary btn-sm' %>
+  <% end %>
+  <%= link_to t('.new_category', default: 'Nouvelle catégorie'), new_admin_category_path, class: 'btn btn-primary btn-sm' %>
+<% end %>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      <%= render partial: 'admin/categories/category', collection: @categories %>
-    </div>
-  </div>
-</div>
-
+<%= admin_page(title: t('.title', default: 'Catégories'), lead: t('.description', default: 'Gérez les catégories et leurs grilles tarifaires.'), actions:) do %>
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <%= render partial: 'admin/categories/category', collection: @categories %>
+  </ul>
+<% end %>

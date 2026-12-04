@@ -19,6 +19,8 @@ module Admin
 
     def create
       @category = Current.platform.categories.new(category_params)
+      return add_pricing(:new) if params[:add_pricing]
+
       if @category.save
         redirect_to [:admin, @category], notice: t('.success'), status: :see_other
       else
@@ -27,6 +29,11 @@ module Admin
     end
 
     def update
+      if params[:add_pricing]
+        @category.assign_attributes(category_params)
+        return add_pricing(:edit)
+      end
+
       if @category.update(category_params)
         redirect_to admin_category_path(@category, success: true), notice: t('.success'), status: :see_other
       else
@@ -53,6 +60,12 @@ module Admin
     end
 
     private
+
+    # "Ajouter une tarification" submits the form: keep what was typed, add an empty pricing row, save nothing.
+    def add_pricing(template)
+      @category.pricings.build
+      render template
+    end
 
     def category_params
       params.expect(category: [

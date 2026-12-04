@@ -1,63 +1,49 @@
 <% year = params[:year]&.to_i || Subscription.current_year + 1 %>
+<% content_for :title, @category.title %>
 
-<div class="min-h-screen bg-gray-50 py-8">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between mb-6">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900"><%= @category.title %></h1>
-        <p class="text-gray-600 mt-1">
-          <span class="font-medium"><%= t('.ages') %>:</span>
-          <%= @category.min_age %> - <%= @category.max_age %>
-        </p>
-      </div>
-      <div class="flex gap-3">
-        <%= link_to t('defaults.edit'), edit_admin_category_path(@category), class: "inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
-        <%= link_to t('defaults.back'), %i[admin categories], class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-slate-800 hover:bg-slate-900" %>
-      </div>
-    </div>
-
-    <div class="bg-white border border-gray-200 rounded-lg p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-        <h2 class="text-lg font-semibold text-gray-900"><%= t('.pricings_title') %></h2>
-
-        <%= form_with url: [:admin, @category], method: :get, class: "flex items-center gap-2", data: { controller: 'form' } do |f| %>
-          <%= f.label :year, t('.year'), class: 'text-sm text-gray-700' %>
-          <%= f.collection_select :year,
-                (2024..Subscription.current_year+1),
-                :itself,
-                ->(year) { "#{year - 1} / #{year}" },
-                { selected: year },
-                class: "block w-28 bg-white border border-gray-300 rounded-md px-3 py-2 text-sm",
-                data: { action: 'change->form#submit' } %>
-          <noscript>
-            <%= f.submit t('defaults.change'), class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-slate-800 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-800", data: { form_target: :submit } %>
-          </noscript>
-        <% end %>
-      </div>
-
-      <% if @category.pricings.covering_year(year).any? %>
-        <div class="space-y-3">
-          <%= render partial: 'admin/categories/pricing', collection: @category.pricings.covering_year(year) %>
+<%= admin_page(title: @category.title, lead: "#{t('.ages')} : #{@category.min_age} – #{@category.max_age}", width: :medium,
+               actions: link_to(t('defaults.edit'), edit_admin_category_path(@category), class: 'btn btn-secondary btn-sm')) do %>
+  <section class="card" aria-labelledby="category-pricings">
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <h2 id="category-pricings" class="text-lg font-semibold"><%= t('.pricings_title') %></h2>
+      <%= form_with url: [:admin, @category], method: :get, class: 'flex items-end gap-2', data: { controller: 'form' } do |f| %>
+        <div>
+          <%= f.label :year, t('.year'), class: 'label', for: 'category_pricing_year' %>
+          <%= f.collection_select :year, (2024..Subscription.current_year + 1), :itself, ->(y) { "#{y - 1} / #{y}" },
+                                  { selected: year }, id: 'category_pricing_year', class: 'input w-36',
+                                  data: { action: 'change->form#submit' } %>
         </div>
-      <% else %>
-        <p class="text-sm text-gray-600"><%= t('.no_pricing') %></p>
+        <noscript>
+          <%= f.submit t('defaults.change'), class: 'btn btn-secondary', name: nil, data: { form_target: :submit } %>
+        </noscript>
       <% end %>
     </div>
 
-    <div class="bg-white border border-gray-200 rounded-lg p-5 mt-4">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold text-gray-900"><%= t('.courses_title') %></h2>
-        <%= link_to t('.add_course'), new_admin_course_path(category_id: @category.id), class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-slate-800 hover:bg-slate-900" %>
-      </div>
+    <% pricings = @category.pricings.covering_year(year) %>
+    <% if pricings.any? %>
+      <ul class="divide-y divide-line">
+        <%= render partial: 'admin/categories/pricing', collection: pricings %>
+      </ul>
+    <% else %>
+      <p class="text-[15px] text-muted"><%= t('.no_pricing') %></p>
+    <% end %>
+  </section>
 
-      <div class="space-y-3">
-          <% if @category.courses.any? %>
-            <%= render partial: 'admin/courses/course', collection: @category.courses %>
-        <% else %>
-          <p class="text-sm text-gray-600"><%= t('.no_courses') %></p>
-        <% end %>
-      </div>
+  <section class="mt-8" aria-labelledby="category-courses">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h2 id="category-courses" class="text-lg font-semibold"><%= t('.courses_title') %></h2>
+      <%= link_to t('.add_course'), new_admin_course_path(category_id: @category.id), class: 'btn btn-primary btn-sm' %>
     </div>
-  </div>
-</div>
+    <% if @category.courses.any? %>
+      <ul class="space-y-3">
+        <%= render partial: 'admin/courses/course', collection: @category.courses %>
+      </ul>
+    <% else %>
+      <p class="card text-[15px] text-muted"><%= t('.no_courses') %></p>
+    <% end %>
+  </section>
 
+  <div class="mt-6">
+    <%= link_to t('defaults.back'), %i[admin categories], class: 'btn btn-secondary' %>
+  </div>
+<% end %>

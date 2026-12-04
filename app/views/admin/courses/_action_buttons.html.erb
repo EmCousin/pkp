@@ -1,36 +1,21 @@
+<%# locals: (subscription:, item_class:) -%>
 <% unless subscription.billing_invoice %>
   <% Subscription.payment_methods.each_key do |payment_method| %>
-    <%= next if subscription.payment_method == payment_method %>
-
+    <% next if subscription.payment_method == payment_method %>
     <%= button_to t("defaults.paid_with_#{payment_method}"),
-        {
-          controller: 'admin/payments',
-          action: 'create',
-          subscription_id: subscription.id,
-          subscription: { payment_method: }
-        },
-        class: "w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
+                  { controller: 'admin/payments', action: 'create', subscription_id: subscription.id, subscription: { payment_method: } },
+                  class: item_class %>
   <% end %>
 <% end %>
 
-<%= button_to t('defaults.mark_as_not_paid'),
-              [:admin, subscription, :payment],
-              method: :delete,
-              class: "w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100" if subscription.paid? && !subscription.billing_invoice %>
+<% if subscription.paid? && !subscription.billing_invoice %>
+  <%= button_to t('defaults.mark_as_not_paid'), [:admin, subscription, :payment], method: :delete,
+                class: 'block w-full px-4 py-2 text-left text-sm font-medium text-danger hover:bg-danger-soft focus-visible:bg-danger-soft focus-visible:outline-none' %>
+<% end %>
 
 <% Subscription.statuses.each_key do |status| %>
-  <%= next if subscription.status == status %>
-
+  <% next if subscription.status == status %>
   <%= button_to t("defaults.mark_as_#{status}"),
-      {
-        controller: 'admin/statuses',
-        action: 'update',
-        subscription_id: subscription.id,
-        subscription: { status: }
-      },
-      method: :put,
-      class: class_names(
-        "w-full text-left px-4 py-2 text-sm hover:bg-gray-100",
-        Subscription::STATUS_COLORS[status.to_sym]
-      ) %>
+                { controller: 'admin/statuses', action: 'update', subscription_id: subscription.id, subscription: { status: } },
+                method: :put, class: item_class %>
 <% end %>

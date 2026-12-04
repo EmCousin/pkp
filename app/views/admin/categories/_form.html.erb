@@ -1,132 +1,82 @@
-<%= form_with model: [:admin, @category], class: "space-y-8" do |form| %>
+<%# locals: (category:) -%>
+<%= form_with model: [:admin, category], skip_default_ids: false do |form| %>
   <% if form.object.errors.any? %>
-    <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
-      <div class="flex">
-        <div class="flex-shrink-0">
-          <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-          </svg>
-        </div>
-        <div class="ml-3">
-          <h3 class="text-sm font-semibold text-red-800">
-            <%= t('errors.template.header', count: form.object.errors.count, model: form.object.model_name.human) %>
-          </h3>
-          <div class="mt-2 text-sm text-red-700">
-            <ul class="list-disc pl-5 space-y-1">
-              <% form.object.errors.full_messages.each do |message| %>
-                <li><%= message %></li>
-              <% end %>
-            </ul>
-          </div>
-        </div>
-      </div>
+    <div class="mb-4">
+      <%= alert_tag(tone: :danger, title: t('errors.template.header', count: form.object.errors.count, model: form.object.model_name.human)) do %>
+        <ul class="list-disc pl-5">
+          <% form.object.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      <% end %>
     </div>
   <% end %>
 
-  <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <div class="mb-6">
-      <h3 class="text-lg font-semibold text-gray-900"><%= t('.title') %></h3>
-      <p class="text-sm text-gray-600"><%= t('.description') %></p>
+  <section class="card mb-4" aria-labelledby="category-form-details">
+    <h2 id="category-form-details" class="text-lg font-semibold"><%= t('.title') %></h2>
+    <p class="mb-4 text-[15px] text-muted"><%= t('.description') %></p>
+    <div class="field">
+      <%= form.label :title, class: 'label' %>
+      <%= form.text_field :title, required: true, class: 'input', placeholder: 'Nom de la catégorie' %>
     </div>
-
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-      <div class="sm:col-span-2">
-        <%= form.label :title, class: "block text-sm font-medium text-gray-700" %>
-        <%= form.text_field :title, required: true, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm", placeholder: "Nom de la catégorie" %>
+    <div class="grid grid-cols-2 gap-x-3">
+      <div class="field mb-0">
+        <%= form.label :min_age, class: 'label' %>
+        <%= form.number_field :min_age, required: true, min: Category::MIN_AGE, max: Category::MAX_AGE, class: 'input' %>
       </div>
-
-      <div>
-        <%= form.label :min_age, class: "block text-sm font-medium text-gray-700" %>
-        <%= form.number_field :min_age, required: true, min: Category::MIN_AGE, max: Category::MAX_AGE, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-      </div>
-
-      <div>
-        <%= form.label :max_age, class: "block text-sm font-medium text-gray-700" %>
-        <%= form.number_field :max_age, required: true, min: Category::MIN_AGE, max: Category::MAX_AGE, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
+      <div class="field mb-0">
+        <%= form.label :max_age, class: 'label' %>
+        <%= form.number_field :max_age, required: true, min: Category::MIN_AGE, max: Category::MAX_AGE, class: 'input' %>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <div class="mb-6">
-      <h3 class="text-lg font-semibold text-gray-900"><%= t('.pricings_title', default: 'Pricings') %></h3>
-      <p class="text-sm text-gray-600"><%= t('.pricings_description', default: 'Define pricing periods and prices per number of courses (comma-separated).') %></p>
-    </div>
+  <section class="card mb-4" aria-labelledby="category-form-pricings">
+    <h2 id="category-form-pricings" class="text-lg font-semibold"><%= t('.pricings_title', default: 'Pricings') %></h2>
+    <p class="mb-4 text-[15px] text-muted"><%= t('.pricings_description', default: 'Define pricing periods and prices per number of courses (comma-separated).') %></p>
 
-    <div class="space-y-6" data-controller="input">
+    <div class="space-y-3">
       <%= form.fields_for :pricings do |pf| %>
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-6 border rounded-md p-4">
-          <div class="sm:col-span-2">
-            <%= pf.label :name, class: "block text-sm font-medium text-gray-700" %>
-            <%= pf.text_field :name, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" %>
-            <%= pf.error_for :name %>
+        <fieldset class="rounded-xl border border-line p-4">
+          <legend class="sr-only"><%= pf.object.name.presence || Pricing.model_name.human %></legend>
+          <%= pf.hidden_field :id if pf.object.persisted? %>
+          <div class="sm:grid sm:grid-cols-3 sm:gap-x-3">
+            <div class="field">
+              <%= pf.label :name, class: 'label' %>
+              <%= pf.text_field :name, class: 'input' %>
+              <%= pf.error_for :name %>
+            </div>
+            <div class="field">
+              <%= pf.label :starts_at, class: 'label' %>
+              <%= pf.date_field :starts_at, class: 'input' %>
+              <%= pf.error_for :starts_at %>
+            </div>
+            <div class="field">
+              <%= pf.label :ends_at, class: 'label' %>
+              <%= pf.date_field :ends_at, class: 'input' %>
+              <%= pf.error_for :ends_at %>
+            </div>
           </div>
-          <div class="sm:col-span-2">
-            <%= pf.label :starts_at, class: "block text-sm font-medium text-gray-700" %>
-            <%= pf.date_field :starts_at, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" %>
-            <%= pf.error_for :starts_at %>
-          </div>
-          <div class="sm:col-span-2">
-            <%= pf.label :ends_at, class: "block text-sm font-medium text-gray-700" %>
-            <%= pf.date_field :ends_at, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" %>
-            <%= pf.error_for :ends_at %>
-          </div>
-          <div class="sm:col-span-4">
-            <%= pf.label :prices_string, class: "block text-sm font-medium text-gray-700" %>
-            <%= pf.text_field :prices_string, value: (pf.object.prices&.join(', ')), placeholder: 'e.g. 240, 360, 420', class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" %>
-            <p class="mt-1 text-xs text-gray-500">Index: 1 course, 2 courses, 3 courses, ...</p>
+          <div class="field">
+            <%= pf.label :prices_string, class: 'label' %>
+            <%= pf.text_field :prices_string, value: pf.object.prices_string || pf.object.prices&.join(', '), placeholder: '240, 360, 420',
+                              class: 'input', aria: { describedby: "#{pf.field_id(:prices_string)}_hint" } %>
+            <span id="<%= pf.field_id(:prices_string) %>_hint" class="hint"><%= t('.prices_hint') %></span>
             <%= pf.error_for :prices_string %>
           </div>
-          <div class="sm:col-span-2 flex items-end">
-            <%= pf.hidden_field :id if pf.object.persisted? %>
-            <%= pf.switch :_destroy, class: "h-4 w-4 text-red-600 border-gray-300 rounded" %>
-            <%= pf.label :_destroy, t('.remove_pricing'), class: "ml-2 text-sm text-gray-700" %>
-          </div>
-        </div>
+          <%= pf.switch :_destroy, label_options: { class: 'flex items-center gap-3' } do %>
+            <span class="text-sm font-medium"><%= t('.remove_pricing') %></span>
+          <% end %>
+        </fieldset>
       <% end %>
-
-      <template id="pricing-template">
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-6 border rounded-md p-4">
-          <div class="sm:col-span-2">
-            <label class="block text-sm font-medium text-gray-700" for="category_pricings_attributes_NEW_name">Name</label>
-            <input type="text" name="category[pricings_attributes][NEW][name]" id="category_pricings_attributes_NEW_name" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-sm font-medium text-gray-700" for="category_pricings_attributes_NEW_starts_at">Starts at</label>
-            <input type="date" name="category[pricings_attributes][NEW][starts_at]" id="category_pricings_attributes_NEW_starts_at" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-sm font-medium text-gray-700" for="category_pricings_attributes_NEW_ends_at">Ends at</label>
-            <input type="date" name="category[pricings_attributes][NEW][ends_at]" id="category_pricings_attributes_NEW_ends_at" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div class="sm:col-span-4">
-            <label class="block text-sm font-medium text-gray-700" for="category_pricings_attributes_NEW_prices_string">Prices</label>
-            <input type="text" name="category[pricings_attributes][NEW][prices_string]" id="category_pricings_attributes_NEW_prices_string" placeholder="e.g. 240, 360, 420" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm" />
-            <p class="mt-1 text-xs text-gray-500">Index: 1 course, 2 courses, 3 courses, ...</p>
-          </div>
-          <div class="sm:col-span-2 flex items-end">
-            <input type="checkbox" name="category[pricings_attributes][NEW][_destroy]" id="category_pricings_attributes_NEW__destroy" class="h-4 w-4 text-red-600 border-gray-300 rounded" />
-            <label for="category_pricings_attributes_NEW__destroy" class="ml-2 text-sm text-gray-700">Remove</label>
-          </div>
-        </div>
-      </template>
-
-      <div>
-        <button type="button" class="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm bg-white hover:bg-gray-50"
-                onclick="(function(){
-                  const container = this.closest('form').querySelector('[data-controller=\'input\']');
-                  const template = this.closest('form').querySelector('#pricing-template');
-                  const html = template.innerHTML.replaceAll('NEW', new Date().getTime());
-                  container.insertAdjacentHTML('beforeend', html);
-                }).call(this)">
-          + <%= t('.add_pricing', default: 'Add pricing') %>
-        </button>
-      </div>
     </div>
-  </div>
 
-  <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
-    <%= link_to t('defaults.back'), :back, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-800" %>
-    <%= form.submit t('defaults.save'), class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-slate-800 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-800" %>
+    <%= button_tag "+ #{t('.add_pricing', default: 'Add pricing')}", name: 'add_pricing', value: '1', formnovalidate: true,
+                   data: { turbo: false }, class: 'btn btn-secondary btn-sm mt-4' %>
+  </section>
+
+  <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <%= link_to t('defaults.back'), :back, class: 'btn btn-secondary' %>
+    <%= form.submit t('defaults.save'), class: 'btn btn-primary' %>
   </div>
 <% end %>
