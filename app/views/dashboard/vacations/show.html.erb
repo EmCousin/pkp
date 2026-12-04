@@ -1,30 +1,21 @@
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-  <div class="text-center mb-8">
-    <h1 class="text-2xl font-bold text-amber-500 mb-4">C'est les vacances</h1>
-    <div class="border-b border-gray-200"></div>
-  </div>
+<% content_for :title, "C'est les vacances" %>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<%= enrollment_step(title: "C'est les vacances", lead: "Les cours reprennent en Septembre !") do %>
+  <div class="grid gap-4 sm:grid-cols-2 sm:items-start">
+    <%= image_tag 'vacances.webp', alt: '', width: 347, height: 435, class: 'h-auto w-full rounded-2xl' %>
     <div>
-      <%= image_tag "vacances.webp", class: "w-full rounded-lg" %>
-    </div>
-
-    <div class="bg-white rounded-lg p-6 text-center">
-      <h2 class="text-xl font-medium mb-2">Les cours reprennent en Septembre !</h2>
-      <h5 class="text-gray-600 mb-6">Ouverture des inscriptions le 1er Septembre pour les nouveaux adhérents.</h5>
-
-      <div class="text-sm text-gray-500 space-y-1">
-        <p>Pour suivre notre actualité médiatique, rendez-vous sur</p>
-        <p>Instagram <a href="https://www.instagram.com/parkourparis/?hl=fr" target="_blank" class="text-blue-600 hover:text-blue-800">@ParkourParis</a></p>
-        <p>Facebook <a href="https://www.facebook.com/ParkourParis" class="text-blue-600 hover:text-blue-800">@ParkourParis</a></p>
-        <p>Blog Officiel <a href="https://www.parkourparis.fr/blog" target="_blank" class="text-blue-600 hover:text-blue-800">@ParkourParisOfficiel</a></p>
-      </div>
-
+      <section class="card">
+        <p class="text-[15px]">Ouverture des inscriptions le 1er Septembre pour les nouveaux adhérents.</p>
+        <p class="mt-3 text-sm text-muted">Pour suivre notre actualité médiatique, rendez-vous sur</p>
+        <ul class="mt-2 space-y-1 text-[15px]">
+          <li>Instagram <a href="https://www.instagram.com/parkourparis/?hl=fr" target="_blank" rel="noopener noreferrer" class="link">@ParkourParis</a></li>
+          <li>Facebook <a href="https://www.facebook.com/ParkourParis" target="_blank" rel="noopener noreferrer" class="link">@ParkourParis</a></li>
+          <li>Blog Officiel <a href="https://www.parkourparis.fr/blog" target="_blank" rel="noopener noreferrer" class="link">@ParkourParisOfficiel</a></li>
+        </ul>
+      </section>
       <% if alumni_time? %>
-        <%= link_to t('.i_am_alumni'),
-            %i[new dashboard alumni_access],
-            class: "mt-6 inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+        <%= link_to t('.i_am_alumni'), %i[new dashboard alumni_access], class: 'btn btn-primary btn-block mt-4' %>
       <% end %>
     </div>
   </div>
-</div>
+<% end %>

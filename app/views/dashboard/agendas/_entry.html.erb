@@ -1,9 +1,9 @@
 <li>
   <%= link_to dashboard_agenda_entry_path(date: entry.starts_on.iso8601, kind: entry.kind, source_id: entry.source_id, month: MemberAgenda.month_param(@agenda.month)),
-              class: class_names('group/card block rounded-md border-l-2 px-2 py-1.5 text-xs [overflow-wrap:anywhere] hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gray-900',
-                                 'border-red-500 bg-red-50 text-red-900' => entry.cancelled,
-                                 'border-amber-500 bg-amber-50 text-amber-950' => entry.camp?,
-                                 'border-blue-500 bg-blue-50 text-blue-950' => !entry.cancelled && !entry.camp?) do %>
+              class: class_names('group/card focus-ring block rounded-md border-l-[3px] px-2 py-1.5 text-xs [overflow-wrap:anywhere] hover:shadow',
+                                 'border-danger bg-danger-soft text-danger' => entry.cancelled,
+                                 'border-brand bg-brand-soft text-ink' => entry.camp?,
+                                 'border-ink bg-canvas text-ink' => !entry.cancelled && !entry.camp?) do %>
     <span class="<%= class_names('block font-semibold', 'line-through' => entry.cancelled) %>"><%= entry.title %></span>
     <% if entry.cancelled %>
       <span class="block"><%= t('dashboard.agendas.show.cancelled') %></span>
@@ -14,13 +14,13 @@
       <% end %>
     <% end %>
     <% if (spot = @agenda.training_spot_for(entry)) %>
-      <span class="mt-1 block text-slate-700"><%= spot.name %></span>
+      <span class="mt-1 block text-muted"><%= spot.name %></span>
     <% end %>
     <span class="group/avatars relative mt-1 inline-flex flex-wrap items-center gap-1">
       <% entry.members.each do |member| %>
         <%= render 'dashboard/agendas/member_badge', member: %>
       <% end %>
-      <span role="tooltip" aria-hidden="true" class="invisible absolute bottom-full left-0 z-10 w-max max-w-40 rounded-md bg-slate-900 px-2 py-1 text-white shadow group-hover/avatars:visible group-focus-visible/card:visible">
+      <span role="tooltip" aria-hidden="true" class="invisible absolute bottom-full left-0 z-10 w-max max-w-40 rounded-md bg-charcoal px-2 py-1 text-white shadow group-hover/avatars:visible group-focus-visible/card:visible">
         <%= entry.members.map(&:full_name).to_sentence %>
       </span>
     </span>
