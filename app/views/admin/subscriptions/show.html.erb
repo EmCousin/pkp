@@ -146,6 +146,9 @@
         <% else %>
           <%= link_to t('.invoice_pending'), admin_subscription_invoice_path(@subscription.id), class: 'btn btn-secondary btn-sm' %>
         <% end %>
+        <% if @subscription.billing_invoice.nil? && !@subscription.invoice_document.attached? %>
+          <%= link_to t('.upload_invoice'), edit_admin_subscription_invoice_path(@subscription.id), class: 'btn btn-secondary btn-sm mt-3' %>
+        <% end %>
       </div>
 
       <% if @subscription.credit_notes.any? %>

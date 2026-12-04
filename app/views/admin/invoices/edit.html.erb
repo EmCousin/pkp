@@ -1,34 +1,41 @@
-<div class="container">
-  <%= form_for [:admin, @subscription, :invoice],
-               data: { controller: :form } do |form| %>
+<% member = @subscription.member %>
+<% company = Rails.application.config.company %>
+<% content_for :title, t('.title') %>
+
+<%= admin_page(title: t('.title'), lead: "##{@subscription.id} · #{member.full_name}", width: :narrow) do %>
+  <%= form_with model: @subscription, scope: :subscription, url: admin_subscription_invoice_path(@subscription),
+                method: :patch, skip_default_ids: false, data: { turbo: false }, class: 'card' do |form| %>
     <% if @subscription.errors.any? %>
-      <div id="error_explanation">
-        <ul>
-          <% @subscription.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
+      <div class="mb-5">
+        <%= alert_tag(tone: :danger) { @subscription.errors.full_messages.to_sentence } %>
       </div>
     <% end %>
-    <div>
-      <p><strong>Parkour Paris</strong></p>
-      <p>ID société : 750 838 609 00014</p>
-      <p>parkour.paris@gmail.com</p>
-      <p><strong><%= @subscription.member.full_name %></strong></p>
-      <p><%= @subscription.member.address %></p>
-      <p><%= @subscription.member.zip_code %> <%= @subscription.member.city %>, <%= @subscription.member.country %></p>
-      <p><%= mail_to @subscription.member.email %>, <%= @subscription.member.phone_number %></p>
-    </div>
-    <div class="form-group">
-      <%= form.label :invoice %>
-      <%= form.file_field :invoice, required: true %>
+
+    <div class="mb-5 grid gap-4 text-[15px] sm:grid-cols-2">
+      <address class="not-italic">
+        <strong><%= company[:name] %></strong><br>
+        <%= company[:address] %><br>
+        SIRET : <%= company[:siret] %><br>
+        <%= company[:email] %>
+      </address>
+      <address class="not-italic">
+        <strong><%= member.full_name %></strong><br>
+        <%= member.address %><br>
+        <%= member.zip_code %> <%= member.city %>, <%= member.country %><br>
+        <%= member.email %> · <%= member.phone_number %>
+      </address>
     </div>
 
-    <div class="actions">
-      <%= form.submit t('defaults.save'),
-                      class: "btn btn-dark float-lg-right",
-                      data: { form_target: :submit } %>
-      <%= link_to t('defaults.back'), [:admin, @subscription], class: "btn btn-link float-left" %>
+    <div class="field">
+      <%= form.label :invoice, class: 'label' %>
+      <%= form.file_field :invoice, required: true, accept: 'application/pdf,image/*', aria: { describedby: 'invoice-hint' },
+                          class: 'focus-ring block w-full text-sm text-muted file:mr-3 file:cursor-pointer file:rounded-lg file:border-[1.5px] file:border-control file:bg-white file:px-3 file:py-2 file:font-semibold file:text-ink hover:file:bg-canvas' %>
+      <span id="invoice-hint" class="hint"><%= t('.hint') %></span>
+    </div>
+
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <%= link_to t('defaults.back'), [:admin, @subscription], class: 'btn btn-secondary' %>
+      <%= form.submit t('defaults.save'), class: 'btn btn-primary' %>
     </div>
   <% end %>
-</div>
+<% end %>
