@@ -1,39 +1,32 @@
-<div class="max-w-5xl mx-auto px-4 py-8">
-  <%= render 'header', title: t('.title'), description: t('.description') %>
-  <div class="flex flex-wrap justify-end gap-3 my-6">
-    <%= link_to t('.plans'), admin_training_spot_plans_path,
-                class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
-    <%= link_to t('.new'), new_admin_training_spot_path,
-                class: "inline-flex items-center justify-center shrink-0 px-4 py-2 rounded-md bg-slate-800 text-white hover:bg-slate-900" %>
-  </div>
+<% content_for :title, t('.title') %>
+<% actions = capture do %>
+  <%= link_to t('.plans'), admin_training_spot_plans_path, class: 'btn btn-secondary btn-sm' %>
+  <%= link_to t('.new'), new_admin_training_spot_path, class: 'btn btn-primary btn-sm' %>
+<% end %>
 
-  <div class="space-y-4">
-    <% @training_spots.each do |spot| %>
-      <article class="bg-white border border-gray-200 rounded-lg p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<%= admin_page(title: t('.title'), lead: t('.description'), width: :medium, actions:) do %>
+  <% if @training_spots.empty? %>
+    <p class="card text-muted"><%= t('.empty') %></p>
+  <% else %>
+    <ul class="space-y-3">
+      <% @training_spots.each do |spot| %>
+        <li class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 class="font-semibold text-gray-900">
-              <%= link_to spot.name, admin_training_spot_path(spot), class: "hover:underline" %>
-            </h2>
-            <p class="text-sm text-gray-600">
+            <h2 class="font-semibold"><%= link_to spot.name, admin_training_spot_path(spot), class: 'hover:underline' %></h2>
+            <p class="text-sm text-muted">
               <%= spot.latitude ? t('.coordinates', latitude: spot.latitude.to_s('F'), longitude: spot.longitude.to_s('F')) : t('.no_coordinates') %>
             </p>
             <% if (url = spot.safe_directions_url) %>
-              <p class="text-sm"><%= link_to t('.map'), url, rel: 'noopener noreferrer', class: "font-medium text-slate-800 underline hover:text-slate-600" %></p>
+              <p class="text-sm"><%= link_to t('.map'), url, rel: 'noopener noreferrer', class: 'link' %></p>
             <% end %>
           </div>
-          <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <%= link_to t('defaults.edit'), edit_admin_training_spot_path(spot),
-                        class: "inline-flex items-center px-3 py-1.5 border border-yellow-600 text-yellow-600 hover:bg-yellow-50 text-sm rounded-md" %>
+          <div class="flex shrink-0 flex-wrap gap-2">
+            <%= link_to t('defaults.edit'), edit_admin_training_spot_path(spot), class: 'btn btn-secondary btn-sm' %>
             <%= button_to t('defaults.destroy'), admin_training_spot_path(spot), method: :delete,
-                          class: "px-3 py-1.5 border border-red-600 text-red-600 hover:bg-red-50 text-sm rounded-md" %>
+                          form: { data: { turbo_confirm: t('defaults.are_you_sure') } }, class: 'btn btn-danger btn-sm' %>
           </div>
-        </div>
-      </article>
-    <% end %>
-
-    <% if @training_spots.empty? %>
-      <p class="bg-white border border-gray-200 rounded-lg p-5 text-gray-600"><%= t('.empty') %></p>
-    <% end %>
-  </div>
-</div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

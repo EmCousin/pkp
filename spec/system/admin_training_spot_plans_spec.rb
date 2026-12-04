@@ -21,8 +21,9 @@ describe 'Training spot rotation form', type: :system do
 
       visit edit_admin_training_spot_plan_path(plan)
       find('button[aria-label="Retirer le lieu de la semaine 2"]').click
-      expect(page).to have_select('Semaine 2', selected: 'Olympiades')
+      # Wait for the re-rendered form first: the old page also has a "Semaine 2" select.
       expect(page).to have_no_select('Semaine 3')
+      expect(page).to have_select('Semaine 2', selected: 'Olympiades')
       expect(plan.reload.ordered_spot_ids).to eq(choices.map(&:id))
       fill_in 'training_spot_plan_starts_on', with: Date.new(2026, 11, 3)
       click_button 'Sauvegarder'

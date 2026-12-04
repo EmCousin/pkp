@@ -406,6 +406,8 @@ fr:
         success: Désabonnement réussi
   admin_pages:
     eyebrow: Administration
+  coach_pages:
+    eyebrow: Espace coach
   auth_pages:
     eyebrow: Parkour Paris
   devise:

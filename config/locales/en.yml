@@ -292,6 +292,8 @@ en:
         success: "Unsubscribed successfully"
   admin_pages:
     eyebrow: Administration
+  coach_pages:
+    eyebrow: Coach area
   devise:
     registrations:
       new:

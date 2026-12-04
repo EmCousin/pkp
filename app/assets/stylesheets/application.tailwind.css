@@ -172,6 +172,38 @@ body::before {
     @apply text-control;
   }
 
+  /*
+    Segmented radio buttons (attendance). Each radio sits right before its label inside its own wrapper,
+    so peer-checked and peer-focus-visible only reach that label. The radio stays focusable (sr-only, not hidden).
+  */
+  .segmented {
+    @apply inline-flex overflow-hidden rounded-lg border-[1.5px] border-control bg-white;
+  }
+
+  .segment {
+    @apply flex min-h-11 cursor-pointer items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold text-ink hover:bg-canvas peer-focus-visible:relative peer-focus-visible:z-10 peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:-outline-offset-[3px] peer-focus-visible:outline-brand-ink;
+  }
+
+  .segmented > span + span > .segment {
+    @apply border-l border-line;
+  }
+
+  .segment-neutral {
+    @apply peer-checked:bg-ink peer-checked:text-white;
+  }
+
+  .segment-success {
+    @apply peer-checked:bg-success peer-checked:text-white;
+  }
+
+  .segment-warning {
+    @apply peer-checked:bg-warning peer-checked:text-white;
+  }
+
+  .segment-danger {
+    @apply peer-checked:bg-danger peer-checked:text-white;
+  }
+
   .alert {
     @apply flex gap-3 rounded-xl border px-4 py-3 text-[15px];
   }

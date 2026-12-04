@@ -1,4 +1,10 @@
-<%= render 'shared/discovery_session_attendance', discovery_session: @discovery_session,
-                                                  attendance_records: @attendance_records,
-                                                  subscriptions: @discovery_session.subscriptions.for_discovery_attendance,
-                                                  namespace: :coach %>
+<% content_for :title, @discovery_session.course.title %>
+
+<%= admin_page(title: @discovery_session.course.title, eyebrow: @discovery_session.discovery_session_date,
+               lead: "#{@attendance_records.size + @discovery_session.subscriptions.for_discovery_attendance.size} participants", width: :medium) do %>
+  <%= render 'shared/discovery_session_attendance', discovery_session: @discovery_session,
+                                                    attendance_records: @attendance_records,
+                                                    subscriptions: @discovery_session.subscriptions.for_discovery_attendance,
+                                                    hide_header: true,
+                                                    namespace: :coach %>
+<% end %>

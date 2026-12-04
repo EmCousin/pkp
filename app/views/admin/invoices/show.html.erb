@@ -1,39 +1,21 @@
-<div class="mx-auto max-w-2xl py-8 px-4">
-  <% billing_invoice = @subscription.billing_invoice %>
-  <div class="rounded-lg bg-white p-6 shadow-sm">
-    <h1 class="text-xl font-semibold text-gray-900"><%= t('.title') %></h1>
-    <p class="mt-2 text-sm text-gray-600"><%= @subscription.description %></p>
+<% billing_invoice = @subscription.billing_invoice %>
+<% content_for :title, t('.title') %>
 
-    <% if billing_invoice&.failed? %>
-      <div class="mt-6 rounded-md bg-red-50 p-4 text-red-800">
-        <p class="font-medium"><%= t('.failed') %></p>
-        <p class="mt-1 text-sm"><%= billing_invoice.error %></p>
-      </div>
-    <% elsif billing_invoice&.external_id? %>
-      <div class="mt-6 rounded-md bg-green-50 p-4 text-green-800">
-        <p class="font-medium"><%= t('.created', number: billing_invoice.number) %></p>
-        <p class="mt-1 text-sm"><%= t('.created_description') %></p>
-      </div>
-    <% else %>
-      <div class="mt-6 rounded-md bg-blue-50 p-4 text-blue-800">
-        <p class="font-medium"><%= t('.pending') %></p>
-        <p class="mt-1 text-sm"><%= t('.pending_description') %></p>
-      </div>
+<%= admin_page(title: t('.title'), lead: @subscription.description, width: :narrow) do %>
+  <% if billing_invoice&.failed? %>
+    <%= alert_tag(tone: :danger, title: t('.failed')) { billing_invoice.error } %>
+  <% elsif billing_invoice&.external_id? %>
+    <%= alert_tag(tone: :success, title: t('.created', number: billing_invoice.number)) { t('.created_description') } %>
+  <% else %>
+    <%= alert_tag(title: t('.pending')) { t('.pending_description') } %>
+  <% end %>
+
+  <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <%= link_to t('defaults.back'), admin_subscription_path(@subscription), class: 'btn btn-secondary' %>
+    <% if @subscription.invoice_document.attached? %>
+      <%= link_to t('defaults.download'), rails_blob_path(@subscription.invoice_document, disposition: 'attachment'), class: 'btn btn-secondary' %>
     <% end %>
-
-    <div class="mt-6 flex flex-wrap gap-3">
-      <% if @subscription.invoice_document.attached? %>
-        <%= link_to t('defaults.download'),
-                    rails_blob_path(@subscription.invoice_document, disposition: 'attachment'),
-                    class: "inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" %>
-      <% end %>
-      <%= button_to t('.retry'),
-                    admin_subscription_invoice_path(@subscription),
-                    method: :post,
-                    class: "inline-flex items-center rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700",
-                    data: { turbo_submits_with: t('.retrying') } %>
-      <%= link_to t('defaults.back'), admin_subscription_path(@subscription),
-                  class: "inline-flex items-center rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" %>
-    </div>
+    <%= button_to t('.retry'), admin_subscription_invoice_path(@subscription), method: :post,
+                  class: 'btn btn-primary w-full sm:w-auto', data: { turbo_submits_with: t('.retrying') } %>
   </div>
-</div>
+<% end %>
