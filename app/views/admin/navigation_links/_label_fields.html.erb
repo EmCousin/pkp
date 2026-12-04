@@ -1,10 +1,10 @@
-<fieldset class="space-y-3 rounded-md border border-gray-200 p-4" aria-describedby="navigation-labels-hint">
-  <legend class="px-2 font-semibold text-gray-900"><%= t('.title') %></legend>
-  <p id="navigation-labels-hint" class="text-sm text-gray-600"><%= t('.hint', locale_key: I18n.default_locale) %></p>
+<fieldset class="space-y-3 rounded-xl border border-line p-4" aria-describedby="navigation-labels-hint">
+  <legend class="px-2 font-semibold"><%= t('.title') %></legend>
+  <p id="navigation-labels-hint" class="text-sm text-muted"><%= t('.hint', locale_key: I18n.default_locale) %></p>
 
   <%= form.fields_for :navigation_link_labels do |fields| %>
     <% label = fields.object %>
-    <fieldset class="grid min-w-0 items-start gap-3 border-t border-gray-200 pt-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+    <fieldset class="grid min-w-0 items-start gap-3 border-t border-line pt-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
       <legend class="sr-only"><%= t('.row', number: fields.index + 1) %></legend>
       <div>
         <%= fields.label :locale, t('.locale'), class: label_class %>
@@ -19,12 +19,12 @@
         <%= fields.switch :_destroy, checked: label.marked_for_destruction?, class: "absolute",
                           slider_class: "peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2",
                           label_options: { class: "relative flex items-center gap-2 sm:col-start-2" } do %>
-          <span class="text-sm font-medium text-gray-700"><%= t('.remove') %></span>
+          <span class="text-sm font-medium"><%= t('.remove') %></span>
         <% end %>
       <% end %>
     </fieldset>
   <% end %>
 
   <%= button_tag t('.add'), name: 'add_label', value: '1', formnovalidate: true, data: { turbo: false },
-                 class: "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+                 class: 'btn btn-secondary btn-sm' %>
 </fieldset>
