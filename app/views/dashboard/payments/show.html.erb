@@ -1,154 +1,75 @@
-<div class="w-full max-w-4xl mx-auto px-4 py-8">
-  <% if @subscription.paid? %>
-    <!-- Payment Success Component -->
-    <div class="bg-slate-50 border border-slate-200 rounded-xl shadow-sm p-8 mb-8">
-      <div class="text-center">
-        <!-- Success Icon -->
-        <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-blue-100 mb-6">
-          <svg class="h-8 w-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-          </svg>
-        </div>
+<% eyebrow = @subscription.is_a?(AnnualSubscription) ? t('dashboard.terms.edit.year', year: @subscription.year, next_year: @subscription.year + 1) : @subscription.description %>
 
-        <!-- Success Message -->
-        <h1 class="text-3xl font-bold text-slate-900 mb-4"><%= t('.title') %></h1>
-        <p class="text-lg text-slate-700 mb-6">
-          <%= t('.success', amount: number_to_currency(@subscription.fee, unit: "€", separator: ",", format: "%n %u")) %>
-        </p>
+<% if @subscription.paid? %>
+  <% content_for :title, t('.title') %>
 
-        <!-- Payment Details -->
-        <div class="bg-white border border-slate-200 rounded-lg p-5 mb-6 shadow-sm text-left">
-          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
-            <div>
-              <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500"><%= t('.payment_date') %></dt>
-              <dd class="mt-1 text-gray-900"><%= l(@subscription.paid_at, format: :long) %></dd>
-            </div>
-            <div>
-              <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500"><%= t('.payment_method') %></dt>
-              <dd class="mt-1 text-gray-900"><%= Subscription.human_attribute_name(@subscription.payment_method) %></dd>
-            </div>
-            <% if @subscription.stripe_charge_id %>
-              <div class="sm:col-span-2 min-w-0">
-                <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500"><%= t('.reference') %></dt>
-                <dd class="mt-1 break-all text-gray-900 font-mono text-xs"><%= @subscription.stripe_charge_id %></dd>
-              </div>
-            <% end %>
-          </dl>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <%= link_to dashboard_subscription_path(@subscription),
-                      class: "inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200" do %>
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-            </svg>
-            <%= t('.back_to_subscription') %>
-          <% end %>
-
-          <%= link_to dashboard_path,
-                      class: "inline-flex items-center justify-center px-6 py-3 border border-gray-300 text-base font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200" do %>
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m0 0V11a1 1 0 011-1h2a1 1 0 011 1v10m3 0a1 1 0 001-1V10M9 21h6"></path>
-            </svg>
-            <%= t('.back_to_dashboard') %>
-          <% end %>
-        </div>
-      </div>
+  <%= enrollment_step(title: t('.title'), eyebrow:) do %>
+    <div class="mb-4">
+      <%= alert_tag(tone: :success) { t('.success', amount: number_to_euros(@subscription.fee)) } %>
     </div>
 
-    <!-- Next Steps Information -->
-    <div class="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8">
-      <h3 class="text-lg font-semibold text-blue-800 mb-3"><%= t('.next_steps') %></h3>
-      <div class="space-y-2 text-blue-700">
-        <% if @subscription.confirmed? %>
-          <p class="flex items-center">
-              <svg class="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-            </svg>
-            <%= t('.confirmed') %>
-          </p>
-        <% else %>
-          <p class="flex items-center">
-            <svg class="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-            </svg>
-            <%= t('.not_confirmed') %>
-          </p>
-        <% end %>
-        <p class="flex items-center">
-          <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-          </svg>
-          <%= t('.next_steps_description') %>
-        </p>
-      </div>
-    </div>
-
-  <% else %>
-    <!-- Payment Error Component -->
-    <div class="bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 rounded-xl shadow-lg p-8 mb-8">
-      <div class="text-center">
-        <!-- Error Icon -->
-        <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-6">
-          <svg class="h-8 w-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
+    <section class="card" aria-label="<%= t('.reference') %>">
+      <dl class="divide-y divide-line">
+        <div class="flex justify-between gap-4 pb-2">
+          <dt class="text-muted"><%= t('.payment_date') %></dt>
+          <dd class="text-right"><%= l(@subscription.paid_at, format: :long) %></dd>
         </div>
-
-        <!-- Error Message -->
-        <h1 class="text-3xl font-bold text-red-800 mb-4"><%= t('.error_title') %></h1>
-        <p class="text-lg text-red-700 mb-6">
-          <%= t('.error_description') %>
-        </p>
-
-        <!-- Error Details -->
-        <div class="bg-white rounded-lg p-6 mb-6 shadow-sm">
-          <h3 class="font-semibold text-gray-900 mb-3"><%= t('.error_details') %></h3>
-          <div class="text-left space-y-2 text-gray-700">
-            <p>• <%= t('.error_details_description_1') %></p>
-            <p>• <%= t('.error_details_description_2') %></p>
-            <p>• <%= t('.error_details_description_3') %></p>
-            <p>• <%= t('.error_details_description_4') %></p>
+        <div class="flex justify-between gap-4 py-2">
+          <dt class="text-muted"><%= t('.payment_method') %></dt>
+          <dd class="text-right"><%= Subscription.human_attribute_name(@subscription.payment_method) %></dd>
+        </div>
+        <% if @subscription.stripe_charge_id %>
+          <div class="pt-2">
+            <dt class="text-muted"><%= t('.reference') %></dt>
+            <dd class="mt-1 break-all font-mono text-sm"><%= @subscription.stripe_charge_id %></dd>
           </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <%= link_to new_dashboard_subscription_payment_path(@subscription),
-                      class: "inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-200" do %>
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-            </svg>
-            <%= t('.retry_payment') %>
-          <% end %>
-
-          <%= link_to dashboard_subscription_path(@subscription),
-                      class: "inline-flex items-center justify-center px-6 py-3 border border-gray-300 text-base font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-200" do %>
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-            </svg>
-            <%= t('.back_to_subscription') %>
-          <% end %>
-        </div>
-      </div>
-    </div>
-
-    <!-- Contact Information -->
-    <div class="bg-gray-50 border border-gray-200 rounded-xl p-6">
-      <h3 class="text-lg font-semibold text-gray-800 mb-3"><%= t('.need_help') %></h3>
-      <p class="text-gray-600 mb-4">
-        <%= t('.need_help_description') %>
-      </p>
-      <div class="flex flex-col sm:flex-row gap-4">
-        <%= mail_to "contact@parkourparis.fr",
-                    class: "inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors duration-200" do %>
-          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-          </svg>
-          contact@parkourparis.fr
         <% end %>
-      </div>
+      </dl>
+    </section>
+
+    <section class="card mt-4" aria-labelledby="payment-next-steps">
+      <h2 id="payment-next-steps" class="text-lg font-semibold"><%= t('.next_steps') %></h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-[15px]">
+        <li><%= @subscription.confirmed? ? t('.confirmed') : t('.not_confirmed') %></li>
+        <li><%= t('.next_steps_description') %></li>
+      </ul>
+    </section>
+
+    <div class="mt-6 flex flex-col gap-3">
+      <%= link_to t('.back_to_subscription'), dashboard_subscription_path(@subscription), class: 'btn btn-primary btn-block' %>
+      <%= link_to t('.back_to_dashboard'), dashboard_path, class: 'btn btn-secondary btn-block' %>
     </div>
   <% end %>
-</div>
+<% else %>
+  <% content_for :title, t('.error_title') %>
+
+  <%= enrollment_step(title: t('.error_title'), eyebrow:) do %>
+    <div class="mb-4">
+      <%= alert_tag(tone: :danger) { t('.error_description') } %>
+    </div>
+
+    <section class="card" aria-labelledby="payment-error-details">
+      <h2 id="payment-error-details" class="text-lg font-semibold"><%= t('.error_details') %></h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-[15px]">
+        <li><%= t('.error_details_description_1') %></li>
+        <li><%= t('.error_details_description_2') %></li>
+        <li><%= t('.error_details_description_3') %></li>
+        <li>
+          <%= t('.error_details_description_4') %>
+          <%= link_to t('dashboard.payments.new.pay_by_transfer'), edit_dashboard_subscription_payment_proof_path(@subscription), class: 'link' %>
+        </li>
+      </ul>
+    </section>
+
+    <div class="mt-6 flex flex-col gap-3">
+      <%= link_to t('.retry_payment'), new_dashboard_subscription_payment_path(@subscription), class: 'btn btn-primary btn-block' %>
+      <%= link_to t('.back_to_subscription'), dashboard_subscription_path(@subscription), class: 'btn btn-secondary btn-block' %>
+    </div>
+
+    <section class="card mt-8" aria-labelledby="payment-help">
+      <h2 id="payment-help" class="text-lg font-semibold"><%= t('.need_help') %></h2>
+      <p class="mt-1 text-[15px] text-muted"><%= t('.need_help_description') %></p>
+      <p class="mt-3"><%= mail_to 'contact@parkourparis.fr', class: 'link' %></p>
+    </section>
+  <% end %>
+<% end %>
