@@ -1,4 +1,4 @@
-<span class="inline-flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-white text-[10px] font-semibold text-gray-700 ring-1 ring-gray-300">
+<span class="inline-flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-white text-[10px] font-semibold text-ink ring-1 ring-control">
   <% if member.avatar.attached? && member.avatar.variable? %>
     <%= image_tag member.avatar.variant(:mini), alt: '', class: 'h-full w-full object-cover' %>
   <% else %>
