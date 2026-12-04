@@ -1,11 +1,15 @@
-<footer class="w-full bg-gray-900 p-2 flex flex-wrap justify-center items-center gap-x-2 gap-y-1 text-center">
-  <span class="text-amber-500">Copyright © <%= Time.current.year %> - Parkour Paris</span>
-  <span class="hidden sm:inline" aria-hidden="true">|</span>
-  <span>
-    <%= link_to "Mentions Légales et Conditions Générales d'Utilisation", legal_mentions_path, class: "text-amber-500 hover:text-amber-400", target: '_blank' %>
-  </span>
-  <% footer_links.each do |link| %>
-    <span class="hidden sm:inline" aria-hidden="true">|</span>
-    <%= link_to link.label, link.url, class: "max-w-full break-words text-amber-500 hover:text-amber-400" %>
-  <% end %>
+<%# locals: (footer_links:) -%>
+<% footer_link_class = 'rounded-sm text-white underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand' %>
+<footer class="bg-charcoal text-sm text-white/70">
+  <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+    <p>© <%= Time.current.year %> Parkour Paris</p>
+    <ul class="flex flex-wrap gap-x-5 gap-y-2">
+      <li>
+        <%= link_to t('.legal_mentions'), legal_mentions_path, target: '_blank', rel: 'noopener', class: footer_link_class %>
+      </li>
+      <% footer_links.each do |link| %>
+        <li class="min-w-0 max-w-full break-words"><%= link_to link.label, link.url, class: footer_link_class %></li>
+      <% end %>
+    </ul>
+  </div>
 </footer>

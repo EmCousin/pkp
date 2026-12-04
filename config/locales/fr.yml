@@ -1356,6 +1356,8 @@ fr:
     flash:
       invalid_email_provider:
         L'adresse email de votre compte (%{email}) bloque les emails automatiques provenant de votre service. Cela veut di\re que vous ne pouvez pas recevoir les emails de confirmation d'inscription ou encore de réinitialisation de votre mot de passe. Nous vous conseillons d'utiliser une autre adresse email en allant dans les paramètres de votre compte.
+    footer:
+      legal_mentions: Mentions légales et CGU
     navbar:
       admin: "Admin"
       site_builder: Éditeur du site

@@ -1,65 +1,58 @@
-<nav class="relative z-10 bg-gray-800">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between min-h-16">
+<%# locals: (menu_links:) -%>
+<% nav_link = lambda do |label, path, mobile: false, extra: nil|
+     link_to label, path,
+             aria: { current: ('page' if current_page?(path)) },
+             class: class_names(mobile ? 'block px-3 py-2 text-base' : 'px-3 py-2 text-sm',
+                                'rounded-md font-medium text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[current=page]:bg-white/10 aria-[current=page]:text-white',
+                                extra)
+   end %>
+<% menu_item_class = 'block px-4 py-2 text-sm text-ink hover:bg-canvas focus-visible:bg-canvas focus-visible:outline-none' %>
+<% summary_class = 'flex cursor-pointer items-center rounded-md px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand' %>
+<% chevron = capture do %>
+  <svg class="ml-1 h-4 w-4 transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+  </svg>
+<% end %>
+<% admin_links = [[t('.members'), %i[admin members]], [t('.categories'), %i[admin categories]], [t('.courses'), %i[admin courses]],
+                  [t('.camps'), %i[admin camps]], [t('.discovery_sessions'), %i[admin discovery_sessions]],
+                  [t('.course_unavailability_periods'), %i[admin course_unavailability_periods]],
+                  [t('.training_spots'), %i[admin training_spot_plans]], [t('.subscriptions'), %i[admin subscriptions]],
+                  [t('.site_builder'), admin_navigation_links_path], [t('.platform_settings'), edit_admin_platform_path]] %>
+<% coach_links = [[t('.courses'), %i[coach courses]], [t('.discovery_sessions'), %i[coach discovery_sessions]],
+                  [t('.platform_settings'), edit_admin_platform_path]] %>
+
+<nav class="relative z-10 bg-charcoal">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex min-h-16 items-center justify-between">
       <div class="flex shrink-0 items-center">
-        <%= link_to root_path, class: "flex-shrink-0" do %>
-          <%= image_tag "/assets/logopkp.webp", class: "h-8 w-auto" %>
+        <%= link_to root_path, class: 'shrink-0 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand' do %>
+          <%= image_tag '/assets/logopkp.webp', alt: 'Parkour Paris', class: 'h-8 w-auto' %>
         <% end %>
       </div>
 
       <div class="hidden min-w-0 md:block">
         <div class="ml-4 flex flex-wrap items-center gap-1 py-2">
           <% if user_signed_in? %>
-            <% if current_user.admin? %>
+            <% [[current_user.admin?, t('.admin'), admin_links], [current_user.coach?, t('.coach'), coach_links]].each do |visible, title, links| %>
+              <% next unless visible %>
               <div class="relative">
                 <details class="group">
-                  <summary class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium cursor-pointer flex items-center">
-                    <%= t('.admin') %>
-                    <svg class="w-4 h-4 ml-1 transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                    </svg>
-                  </summary>
-                  <div class="absolute z-50 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5">
-                    <%= link_to t('.members'), %i[admin members], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                    <%= link_to t('.categories'), %i[admin categories], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                    <%= link_to t('.courses'), %i[admin courses], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                    <%= link_to t('.camps'), %i[admin camps], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                    <%= link_to t('.discovery_sessions'), %i[admin discovery_sessions], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                    <%= link_to t('.course_unavailability_periods'), %i[admin course_unavailability_periods], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                    <%= link_to t('.training_spots'), %i[admin training_spot_plans], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                     <%= link_to t('.subscriptions'), %i[admin subscriptions], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                     <%= link_to t('.site_builder'), admin_navigation_links_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                     <%= link_to t('.platform_settings'), edit_admin_platform_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
+                  <summary class="<%= summary_class %>"><%= title %><%= chevron %></summary>
+                  <div class="absolute z-50 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg">
+                    <% links.each do |label, path| %>
+                      <%= link_to label, path, class: menu_item_class %>
+                    <% end %>
                   </div>
                 </details>
               </div>
             <% end %>
-
-            <% if current_user.coach? %>
-              <div class="relative">
-                <details class="group">
-                  <summary class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium cursor-pointer flex items-center">
-                    <%= t('.coach') %>
-                    <svg class="w-4 h-4 ml-1 transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                    </svg>
-                  </summary>
-                  <div class="absolute z-50 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5">
-                    <%= link_to t('.courses'), %i[coach courses], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                    <%= link_to t('.discovery_sessions'), %i[coach discovery_sessions], class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                    <%= link_to t('.platform_settings'), edit_admin_platform_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" %>
-                  </div>
-                </details>
-              </div>
-            <% end %>
-
           <% end %>
           <% menu_links.each do |link| %>
-            <%= link_to link.label, link.url, class: "min-w-0 break-words text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+            <%= nav_link.call(link.label, link.url, extra: 'min-w-0 break-words') %>
           <% end %>
           <% if user_signed_in? %>
-            <%= link_to t('.my_members'), dashboard_members_path, class: "text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
-            <%= link_to t('.my_account'), edit_user_registration_path, class: "text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+            <%= nav_link.call(t('.my_members'), dashboard_members_path) %>
+            <%= nav_link.call(t('.my_account'), edit_user_registration_path) %>
           <% end %>
         </div>
       </div>
@@ -67,63 +60,45 @@
       <div class="hidden shrink-0 md:block">
         <div class="ml-4 flex items-center md:ml-6">
           <% if user_signed_in? %>
-            <%= button_to t('defaults.logout'),
-                        destroy_user_session_path,
-                        method: :delete,
-                        class: "text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+            <%= button_to t('defaults.logout'), destroy_user_session_path, method: :delete,
+                          class: 'rounded-md px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand' %>
           <% else %>
-            <%= link_to t('devise.shared.links.sign_in'),
-                      new_user_session_path,
-                      class: "text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+            <%= nav_link.call(t('devise.shared.links.sign_in'), new_user_session_path) %>
           <% end %>
         </div>
       </div>
 
       <div class="flex md:hidden">
         <details class="relative">
-          <summary class="bg-gray-800 inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 cursor-pointer">
+          <summary class="inline-flex cursor-pointer items-center justify-center rounded-md p-2 text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             <span class="sr-only"><%= t('.main_menu') %></span>
             <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </summary>
-          <div class="absolute right-0 z-50 max-h-[75dvh] w-60 max-w-[calc(100vw-2rem)] space-y-1 overflow-y-auto rounded-md bg-gray-800 shadow-lg">
-            <% mobile_link_class = "text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium" %>
-            <% if user_signed_in? && current_user.admin? %>
-              <div class="space-y-1">
-                <p class="text-gray-300 px-3 py-2 text-sm font-medium"><%= t('.admin') %></p>
-                <%= link_to t('.members'), %i[admin members], class: mobile_link_class %>
-                <%= link_to t('.categories'), %i[admin categories], class: mobile_link_class %>
-                <%= link_to t('.courses'), %i[admin courses], class: mobile_link_class %>
-                <%= link_to t('.camps'), %i[admin camps], class: mobile_link_class %>
-                <%= link_to t('.discovery_sessions'), %i[admin discovery_sessions], class: mobile_link_class %>
-                <%= link_to t('.course_unavailability_periods'), %i[admin course_unavailability_periods], class: mobile_link_class %>
-                <%= link_to t('.training_spots'), %i[admin training_spot_plans], class: mobile_link_class %>
-                <%= link_to t('.subscriptions'), %i[admin subscriptions], class: mobile_link_class %>
-                <%= link_to t('.site_builder'), admin_navigation_links_path, class: mobile_link_class %>
-                <%= link_to t('.platform_settings'), edit_admin_platform_path, class: mobile_link_class %>
-              </div>
-              <div class="border-t border-gray-700 my-2"></div>
-            <% end %>
-            <% if user_signed_in? && current_user.coach? %>
-              <div class="space-y-1">
-                <p class="text-gray-300 px-3 py-2 text-sm font-medium"><%= t('.coach') %></p>
-                <%= link_to t('.courses'), %i[coach courses], class: mobile_link_class %>
-                <%= link_to t('.discovery_sessions'), %i[coach discovery_sessions], class: mobile_link_class %>
-                <%= link_to t('.platform_settings'), edit_admin_platform_path, class: mobile_link_class %>
-              </div>
-              <div class="border-t border-gray-700 my-2"></div>
+          <div class="absolute right-0 z-50 max-h-[75dvh] w-64 max-w-[calc(100vw-2rem)] space-y-1 overflow-y-auto rounded-xl bg-charcoal p-2 shadow-lg ring-1 ring-white/10">
+            <% if user_signed_in? %>
+              <% [[current_user.admin?, t('.admin'), admin_links], [current_user.coach?, t('.coach'), coach_links]].each do |visible, title, links| %>
+                <% next unless visible %>
+                <div class="space-y-1">
+                  <p class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.08em] text-white/60"><%= title %></p>
+                  <% links.each do |label, path| %>
+                    <%= nav_link.call(label, path, mobile: true) %>
+                  <% end %>
+                </div>
+                <div class="my-2 border-t border-white/10"></div>
+              <% end %>
             <% end %>
             <% menu_links.each do |link| %>
-              <%= link_to link.label, link.url, class: "#{mobile_link_class} break-words" %>
+              <%= nav_link.call(link.label, link.url, mobile: true, extra: 'break-words') %>
             <% end %>
             <% if user_signed_in? %>
-              <%= link_to t('.my_members'), dashboard_members_path, class: mobile_link_class %>
-              <%= link_to t('.my_account'), edit_user_registration_path, class: mobile_link_class %>
+              <%= nav_link.call(t('.my_members'), dashboard_members_path, mobile: true) %>
+              <%= nav_link.call(t('.my_account'), edit_user_registration_path, mobile: true) %>
               <%= button_to t('defaults.logout'), destroy_user_session_path, method: :delete,
-                            class: "#{mobile_link_class} w-full text-left" %>
+                            class: 'block w-full rounded-md px-3 py-2 text-left text-base font-medium text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand' %>
             <% else %>
-              <%= link_to t('devise.shared.links.sign_in'), new_user_session_path, class: mobile_link_class %>
+              <%= nav_link.call(t('devise.shared.links.sign_in'), new_user_session_path, mobile: true) %>
             <% end %>
           </div>
         </details>

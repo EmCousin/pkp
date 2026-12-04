@@ -538,6 +538,8 @@ en:
     flash:
       invalid_email_provider:
         "The email address of your account (%{email}) blocks automatic emails from your service. This means you cannot receive confirmation emails or password reset instructions. We recommend using another email address in your account settings."
+    footer:
+      legal_mentions: Legal notice and terms of use
     navbar:
       admin: "Admin"
       site_builder: Site builder
