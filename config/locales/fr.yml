@@ -1018,6 +1018,7 @@ fr:
           other: "%{count} places restantes"
         view: Voir la séance
         empty: Aucun cours découverte n'est disponible actuellement.
+        selected: Choisi
       create:
         invalid_date: Cette date n'est pas disponible pour ce cours.
       show:
@@ -1029,6 +1030,7 @@ fr:
         confirm_unsubscribe: Êtes-vous sûr de vouloir annuler cette inscription ?
         subscribe_with: S'inscrire avec %{member}
         add_member: Ajouter un participant
+        back: Retour aux cours découverte
       subscriptions:
         create:
           closed: Les inscriptions à cette séance sont fermées.
