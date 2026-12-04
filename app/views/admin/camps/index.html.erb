@@ -1,68 +1,50 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
-  <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
-    <h1 class="text-xl sm:text-2xl font-bold text-gray-900"><%= t('.title') %></h1>
-    <%= link_to t('.new_camp'), new_admin_camp_path, class: "inline-flex items-center px-3 py-2 border border-transparent text-xs sm:text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 w-fit" %>
-  </div>
+<% content_for :title, t('.title') %>
 
-  <div class="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-6">
-    <%= form_with url: admin_camps_path, method: :get, class: "space-y-5" do |form| %>
-      <div>
-        <h2 class="text-base font-semibold text-slate-900"><%= t('.filters.title') %></h2>
-        <p class="mt-1 text-sm text-slate-600"><%= t('.filters.description') %></p>
-      </div>
+<%= admin_page(title: t('.title'), actions: link_to(t('.new_camp'), new_admin_camp_path, class: 'btn btn-primary btn-sm')) do %>
+  <section class="card mb-6" aria-labelledby="camp-filters">
+    <h2 id="camp-filters" class="font-semibold"><%= t('.filters.title') %></h2>
+    <p class="text-sm text-muted"><%= t('.filters.description') %></p>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <%= form.label :q, t('.filters.name'), class: 'mb-1 block text-sm font-medium text-gray-700' %>
-          <%= form.text_field :q,
-                              value: params[:q],
-                              placeholder: t('.filters.name_placeholder'),
-                              class: 'block w-full rounded-md border-gray-300 bg-white px-3 py-2 shadow-sm focus:border-slate-800 focus:ring-slate-800 sm:text-sm' %>
+    <%= form_with url: admin_camps_path, method: :get, class: 'mt-4' do |form| %>
+      <div class="grid gap-x-4 sm:grid-cols-2">
+        <div class="field">
+          <%= form.label :q, t('.filters.name'), class: 'label', for: 'camp_filter_q' %>
+          <%= form.search_field :q, value: params[:q], placeholder: t('.filters.name_placeholder'), id: 'camp_filter_q', class: 'input' %>
         </div>
-        <div>
-          <%= form.label :year, t('.filters.year'), class: 'mb-1 block text-sm font-medium text-gray-700' %>
-          <%= form.select :year,
-                          options_for_select(@camp_years.map { |year| ["#{year} - #{year + 1}", year] }, params[:year]),
-                          { include_blank: t('.filters.all') },
-                          class: 'block w-full rounded-md border-gray-300 bg-white px-3 py-2 shadow-sm focus:border-slate-800 focus:ring-slate-800 sm:text-sm' %>
+        <div class="field">
+          <%= form.label :year, t('.filters.year'), class: 'label', for: 'camp_filter_year' %>
+          <%= form.select :year, options_for_select(@camp_years.map { |year| ["#{year} - #{year + 1}", year] }, params[:year]),
+                          { include_blank: t('.filters.all') }, id: 'camp_filter_year', class: 'input' %>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <% %i[active visible_to_externals open open_to_externals].each do |filter| %>
           <%= form.switch filter,
-                          {
-                            checked: params[filter] == 'true',
-                            label_options: {
-                              class: 'flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm transition hover:border-slate-300 hover:bg-slate-50'
-                            }
-                          },
+                          { checked: params[filter] == 'true',
+                            label_options: { class: 'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-line bg-white px-3.5 py-2.5 hover:bg-canvas' } },
                           'true', '' do %>
-            <span class="text-sm font-medium text-gray-700"><%= Camp.human_attribute_name(filter) %></span>
+            <span class="text-sm font-medium"><%= Camp.human_attribute_name(filter) %></span>
           <% end %>
         <% end %>
       </div>
 
       <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <%= link_to t('.filters.reset'), admin_camps_path, class: 'rounded-md px-5 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-200' %>
-        <%= form.submit t('defaults.filter'), class: 'rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700' %>
+        <%= link_to t('.filters.reset'), admin_camps_path, class: 'btn btn-secondary' %>
+        <%= form.submit t('defaults.filter'), class: 'btn btn-secondary', name: nil %>
       </div>
     <% end %>
-  </div>
+  </section>
 
-  <div class="bg-white shadow sm:rounded-md">
-    <% if @camps.empty? %>
-      <p class="p-8 text-center text-gray-500"><%= t('.empty') %></p>
-    <% else %>
-      <ul class="divide-y divide-gray-200">
-        <% @camps.each do |camp| %>
-          <li>
-            <%= render 'camp', camp: %>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
-  </div>
+  <% if @camps.empty? %>
+    <section class="card text-center">
+      <p class="text-muted"><%= t('.empty') %></p>
+    </section>
+  <% else %>
+    <ul class="space-y-3">
+      <%= render partial: 'camp', collection: @camps, as: :camp %>
+    </ul>
+  <% end %>
 
   <div class="mt-6"><%= paginate @camps %></div>
-</div>
+<% end %>

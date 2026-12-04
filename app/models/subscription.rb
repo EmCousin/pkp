@@ -85,27 +85,6 @@ class Subscription < ApplicationRecord
     []
   end
 
-  def status_color
-    STATUS_COLORS[status.to_sym] || 'text-gray-600'
-  end
-
-  def payment_method_color
-    PAYMENT_METHOD_COLORS[payment_method&.to_sym] || 'text-gray-600'
-  end
-
-  STATUS_COLORS = {
-    pending: 'text-yellow-600',
-    confirmed: 'text-green-600',
-    archived: 'text-red-600'
-  }.freeze
-
-  PAYMENT_METHOD_COLORS = {
-    bank_check: 'text-indigo-600',
-    cash: 'text-blue-600',
-    bank_transfer: 'text-purple-600',
-    credit_card: 'text-amber-600'
-  }.freeze
-
   private
 
   def parent_subscription_must_be_annual_root

@@ -212,22 +212,6 @@ describe Subscription, type: :model do
 
       it { expect(subject.category).to eq category }
     end
-
-    describe '#status_color' do
-      it { expect(subject.status_color).to eq 'text-yellow-600' }
-
-      context 'when the subscription is confirmed' do
-        let(:subscription) { build :subscription, status: :confirmed }
-
-        it { expect(subject.status_color).to eq 'text-green-600' }
-      end
-
-      context 'when the subscription is archived' do
-        let(:subscription) { build :subscription, status: :archived }
-
-        it { expect(subject.status_color).to eq 'text-red-600' }
-      end
-    end
   end
 
   describe 'event registrations' do

@@ -1,63 +1,41 @@
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 bg-gray-50 rounded-lg space-y-2 sm:space-y-0">
-  <div class="flex items-center min-w-0 flex-1">
-    <%= image_tag url_for(subscription.member.avatar), class: "h-8 w-8 rounded-full flex-shrink-0" %>
-    <div class="ml-3 min-w-0 flex-1">
-      <p class="text-sm font-medium text-gray-900 truncate">
-        <%= link_to subscription.member.full_name, [:admin, subscription.member], data: { turbo_frame: '_top' } %>
-      </p>
-      <p class="text-xs text-gray-500 truncate">
-        <%= mail_to subscription.member.user.email, subscription.member.user.email %>
-      </p>
-      <p class="text-xs text-gray-500">
-        <%= subscription.parent_subscription_id? ? t('.internal') : t('.external') %> - <%= number_to_currency(subscription.fee, unit: '€') %>
+<%# locals: (subscription:) -%>
+<% member = subscription.member %>
+<% item_class = 'block w-full px-4 py-2 text-left text-sm text-ink hover:bg-canvas focus-visible:bg-canvas focus-visible:outline-none' %>
+<li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-3">
+  <div class="flex min-w-0 items-center gap-3">
+    <%= image_tag url_for(member.avatar), alt: '', class: 'h-9 w-9 shrink-0 rounded-full object-cover' %>
+    <div class="min-w-0">
+      <p class="truncate font-medium"><%= link_to member.full_name, [:admin, member], class: 'hover:underline', data: { turbo_frame: '_top' } %></p>
+      <p class="truncate text-sm text-muted"><%= mail_to member.user.email, member.user.email, class: 'hover:underline' %></p>
+      <p class="text-sm text-muted">
+        <%= subscription.parent_subscription_id? ? t('.internal') : t('.external') %> · <%= number_to_euros(subscription.fee) %>
       </p>
     </div>
   </div>
-  <div class="flex items-center justify-between sm:justify-end space-x-2 sm:space-x-3">
-    <div class="flex items-center">
-      <%= tag.span Subscription.human_attribute_name(subscription.status),
-                    class: class_names(
-                            "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap",
-                            "bg-green-100 text-green-800" => subscription.confirmed?,
-                            "bg-yellow-100 text-yellow-800" => subscription.pending?
-                          ),
-                  title: Subscription.human_attribute_name(subscription.status) %>
-    </div>
+  <div class="flex items-center gap-2">
+    <%= subscription_status_badge(subscription) %>
     <div class="relative">
       <details class="group">
-        <summary class="flex cursor-pointer items-center rounded-md px-2 py-1 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 whitespace-nowrap">
+        <summary class="btn btn-secondary btn-sm cursor-pointer list-none">
           <%= t('defaults.action') %>
-          <svg class="ml-1 h-3 w-3 text-gray-600 transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <svg class="h-4 w-4 transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
           </svg>
         </summary>
-        <div class="absolute right-0 z-10 mt-1 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 divide-y divide-gray-100 sm:origin-top-right">
+        <div class="absolute right-0 z-10 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg">
           <% Subscription.statuses.each_key do |status| %>
-            <%= next if subscription.status == status %>
-
+            <% next if subscription.status == status %>
             <%= button_to t("defaults.mark_as_#{status}"),
-                {
-                  controller: 'admin/statuses',
-                  action: 'update',
-                  subscription_id: subscription.id,
-                  subscription: { status: }
-                },
-                method: :put,
-                class: class_names(
-                  "w-full text-left px-3 py-2 text-xs hover:bg-gray-50",
-                  Subscription::STATUS_COLORS[status.to_sym]
-                ) %>
+                          { controller: 'admin/statuses', action: 'update', subscription_id: subscription.id, subscription: { status: } },
+                          method: :put, class: item_class %>
           <% end %>
-
           <% if subscription.cancellable? %>
-            <%= button_to t('.unsubscribe'),
-                          [:admin, @camp, subscription],
-                          method: :delete,
-                          data: { turbo_confirm: t('.confirm_unsubscribe') },
-                          class: "w-full text-left px-3 py-2 text-xs text-red-600 hover:bg-red-50" %>
+            <%= button_to t('.unsubscribe'), [:admin, @camp, subscription], method: :delete,
+                          form: { data: { turbo_confirm: t('.confirm_unsubscribe') } },
+                          class: 'block w-full px-4 py-2 text-left text-sm font-medium text-danger hover:bg-danger-soft focus-visible:bg-danger-soft focus-visible:outline-none' %>
           <% end %>
         </div>
       </details>
     </div>
   </div>
-</div>
+</li>
