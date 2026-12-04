@@ -3,38 +3,35 @@
                        .includes(member: %i[user avatar_attachment])
                        .joins(:member)
                        .order('members.last_name', 'members.first_name') %>
+<% content_for :title, @camp.title %>
 
-<div class="max-w-5xl mx-auto px-4 py-8">
-  <div class="mb-6">
-    <h1 class="text-2xl font-bold text-gray-900"><%= @camp.title %></h1>
-    <p class="mt-1 text-sm text-gray-600"><%= l(@camp.starts_at, format: :long) %> — <%= l(@camp.ends_at, format: :long) %></p>
-    <p class="mt-2 text-sm text-gray-500"><%= t('.participants', count: subscriptions.size) %></p>
-  </div>
-
-  <div class="bg-white shadow sm:rounded-lg overflow-hidden">
-    <% if subscriptions.any? %>
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
+<%= admin_page(title: @camp.title, eyebrow: t('coach_pages.eyebrow'),
+               lead: "#{l(@camp.starts_at, format: :long)} – #{l(@camp.ends_at, format: :long)} · #{t('.participants', count: subscriptions.size)}") do %>
+  <% if subscriptions.any? %>
+    <div class="card overflow-x-auto p-0">
+      <table class="min-w-full text-left text-sm">
+        <thead class="border-b border-line text-muted">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t('.last_name') %></th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t('.first_name') %></th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t('.email') %></th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"><%= t('.phone') %></th>
+            <th scope="col" class="px-4 py-3 font-semibold"><%= t('.last_name') %></th>
+            <th scope="col" class="px-4 py-3 font-semibold"><%= t('.first_name') %></th>
+            <th scope="col" class="px-4 py-3 font-semibold"><%= t('.email') %></th>
+            <th scope="col" class="px-4 py-3 font-semibold"><%= t('.phone') %></th>
           </tr>
         </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
+        <tbody class="divide-y divide-line">
           <% subscriptions.each do |subscription| %>
+            <% member = subscription.member %>
             <tr>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= subscription.member.last_name %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= subscription.member.first_name %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= subscription.member.email %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= subscription.member.phone_number %></td>
+              <td class="whitespace-nowrap px-4 py-3 font-medium"><%= member.last_name %></td>
+              <td class="whitespace-nowrap px-4 py-3"><%= member.first_name %></td>
+              <td class="whitespace-nowrap px-4 py-3"><%= mail_to member.email, class: 'link' %></td>
+              <td class="whitespace-nowrap px-4 py-3"><%= link_to member.phone_number, "tel:#{member.phone_number}", class: 'link' if member.phone_number.present? %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
-    <% else %>
-      <p class="p-8 text-center text-gray-500"><%= t('.empty') %></p>
-    <% end %>
-  </div>
-</div>
+    </div>
+  <% else %>
+    <p class="card text-center text-muted"><%= t('.empty') %></p>
+  <% end %>
+<% end %>

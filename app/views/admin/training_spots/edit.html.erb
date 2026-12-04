@@ -1,6 +1,5 @@
-<div class="max-w-4xl mx-auto px-4 py-8">
-  <%= render 'header', title: t('.title'), description: t('.description') %>
-  <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <%= render 'form', training_spot: @training_spot %>
-  </div>
-</div>
+<% content_for :title, t('.title') %>
+
+<%= admin_page(title: t('.title'), lead: t('.description'), width: :narrow) do %>
+  <%= render 'form', training_spot: @training_spot %>
+<% end %>

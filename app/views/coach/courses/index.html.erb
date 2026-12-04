@@ -1,37 +1,20 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-  <div class="mb-8">
-    <h1 class="text-2xl text-center font-bold mb-4 text-amber-500"><%= t(".title") %></h1>
-    <div class="border-b border-gray-200"></div>
-  </div>
+<% content_for :title, t('.title') %>
 
-  <div class="bg-white shadow-sm rounded-lg p-6">
-    <div class="grid grid-cols-1 gap-4">
-      <% @courses.each do |course| %>
-        <div class="block border bg-white rounded-lg shadow-sm p-4">
-          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div class="flex-grow">
-              <div class="flex flex-wrap items-center gap-x-2">
-                <span><%= course.title %></span>
-                <% unless course.active? %>
-                  <span class="text-gray-500 text-sm">(<%= t('.inactive') %>)</span>
-                <% end %>
-              </div>
-              <div class="text-sm text-gray-500 mt-1">
-                <%= course.category.title %> - <%= course.weekday %>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
-              <% if course.features_attendance_sheet? %>
-                <%= button_to t('.create_attendance_sheet'),
-                    [:coach, course, :attendance_sheets],
-                    class: "flex-1 sm:flex-initial text-center px-3 py-1.5 border border-green-600 text-green-600 hover:bg-green-50 text-sm rounded-md" %>
-              <% end %>
-            </div>
-          </div>
+<%= admin_page(title: t('.title'), eyebrow: t('coach_pages.eyebrow'), width: :medium) do %>
+  <ul class="space-y-3">
+    <% @courses.each do |course| %>
+      <li class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="flex flex-wrap items-center gap-2 font-semibold">
+            <%= course.title %>
+            <%= badge_tag t('.inactive') unless course.active? %>
+          </p>
+          <p class="text-sm text-muted"><%= course.category.title %> · <span class="capitalize"><%= course.weekday %></span></p>
         </div>
-      <% end %>
-    </div>
-  </div>
-</div>
-
+        <% if course.features_attendance_sheet? %>
+          <%= button_to t('.create_attendance_sheet'), [:coach, course, :attendance_sheets], class: 'btn btn-primary btn-sm' %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -1,32 +1,27 @@
-<div class="mx-auto max-w-4xl px-4 py-8 space-y-6">
-  <%= render 'header', title: t('.title'), description: t('.description') %>
+<% content_for :title, t('.title') %>
 
-  <div class="rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-900" role="alert">
-    <ul class="list-disc space-y-2 pl-5">
+<%= admin_page(title: t('.title'), lead: t('.description'), width: :medium) do %>
+  <%= alert_tag(tone: :warning) do %>
+    <ul class="list-disc space-y-1 pl-5">
       <% @conflicting_discovery_sessions.each do |session| %>
-        <li>
-          <%= t('.conflict', course: session.course.title, date: l(session.occurrence_date, format: :long),
-                             count: session.subscriptions.count(&:confirmed?)) %>
-        </li>
+        <li><%= t('.conflict', course: session.course.title, date: l(session.occurrence_date, format: :long), count: session.subscriptions.count(&:confirmed?)) %></li>
       <% end %>
     </ul>
-  </div>
-  <p class="text-sm text-gray-700"><%= t('.registrations_hint') %></p>
+  <% end %>
+  <p class="mt-4 text-[15px]"><%= t('.registrations_hint') %></p>
 
-  <div class="flex items-center justify-end gap-4">
-    <% period_attributes = {
-         starts_on: @course_unavailability_period.starts_on,
-         ends_on: @course_unavailability_period.ends_on,
-         course_ids: @course_unavailability_period.course_ids
-       } %>
-    <% edit_path = if @course_unavailability_period.persisted?
-                     edit_admin_course_unavailability_period_path(@course_unavailability_period,
-                                                                  course_unavailability_period: period_attributes)
-                   else
-                     new_admin_course_unavailability_period_path(course_unavailability_period: period_attributes)
-                   end %>
-    <%= link_to t('.edit'), edit_path, class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
-
+  <% period_attributes = {
+       starts_on: @course_unavailability_period.starts_on,
+       ends_on: @course_unavailability_period.ends_on,
+       course_ids: @course_unavailability_period.course_ids
+     } %>
+  <% edit_path = if @course_unavailability_period.persisted?
+                   edit_admin_course_unavailability_period_path(@course_unavailability_period, course_unavailability_period: period_attributes)
+                 else
+                   new_admin_course_unavailability_period_path(course_unavailability_period: period_attributes)
+                 end %>
+  <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <%= link_to t('.edit'), edit_path, class: 'btn btn-secondary' %>
     <%= form_with model: [:admin, @course_unavailability_period] do |form| %>
       <%= form.hidden_field :starts_on %>
       <%= form.hidden_field :ends_on %>
@@ -34,7 +29,7 @@
         <%= form.hidden_field :course_ids, value: course_id, multiple: true %>
       <% end %>
       <%= form.hidden_field :conflict_confirmation, value: true %>
-      <%= form.submit t('.confirm'), class: "rounded-md bg-amber-700 px-4 py-2 text-white hover:bg-amber-800" %>
+      <%= form.submit t('.confirm'), class: 'btn btn-primary w-full sm:w-auto' %>
     <% end %>
   </div>
-</div>
+<% end %>

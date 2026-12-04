@@ -1,5 +1,4 @@
-<div class="rounded-md border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
-  <h2 class="font-semibold text-gray-900"><%= t('admin.course_unavailability_periods.effects.title') %></h2>
-  <p class="mt-2"><%= t('admin.course_unavailability_periods.effects.blocked') %></p>
-  <p class="mt-2"><%= t('admin.course_unavailability_periods.effects.preserved') %></p>
-</div>
+<%= alert_tag(title: t('admin.course_unavailability_periods.effects.title')) do %>
+  <p><%= t('admin.course_unavailability_periods.effects.blocked') %></p>
+  <p class="mt-1"><%= t('admin.course_unavailability_periods.effects.preserved') %></p>
+<% end %>

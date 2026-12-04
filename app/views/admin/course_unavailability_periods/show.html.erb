@@ -1,32 +1,33 @@
-<div class="max-w-4xl mx-auto px-4 py-8">
-  <%= render 'header', title: t('.title'), description: t('.description') %>
-  <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <%= render 'effects' %>
-    <dl class="mt-6 space-y-4">
-      <div>
-        <dt class="text-sm font-medium text-gray-500"><%= CourseUnavailabilityPeriod.human_attribute_name(:starts_on) %></dt>
-        <dd class="text-gray-900"><%= l(@course_unavailability_period.starts_on, format: :long) %></dd>
+<% content_for :title, t('.title') %>
+<% period = @course_unavailability_period %>
+<% actions = capture do %>
+  <%= link_to t('defaults.edit'), [:edit, :admin, period], class: 'btn btn-secondary btn-sm' %>
+  <%= button_to t('defaults.destroy'), [:admin, period], method: :delete,
+                form: { data: { turbo_confirm: t('defaults.are_you_sure') } }, class: 'btn btn-danger btn-sm' %>
+<% end %>
+
+<%= admin_page(title: t('.title'), lead: t('.description'), width: :medium, actions:) do %>
+  <div class="mb-4"><%= render 'effects' %></div>
+  <section class="card" aria-label="<%= t('.title') %>">
+    <dl class="space-y-4 text-[15px]">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <dt class="text-sm text-muted"><%= CourseUnavailabilityPeriod.human_attribute_name(:starts_on) %></dt>
+          <dd><%= l(period.starts_on, format: :long) %></dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted"><%= CourseUnavailabilityPeriod.human_attribute_name(:ends_on) %></dt>
+          <dd><%= l(period.ends_on, format: :long) %></dd>
+        </div>
       </div>
       <div>
-        <dt class="text-sm font-medium text-gray-500"><%= CourseUnavailabilityPeriod.human_attribute_name(:ends_on) %></dt>
-        <dd class="text-gray-900"><%= l(@course_unavailability_period.ends_on, format: :long) %></dd>
-      </div>
-      <div>
-        <dt class="text-sm font-medium text-gray-500"><%= CourseUnavailabilityPeriod.human_attribute_name(:courses) %></dt>
-        <dd class="mt-2">
-          <%= render 'courses', courses: @course_unavailability_period.courses %>
-        </dd>
+        <dt class="mb-1 text-sm text-muted"><%= CourseUnavailabilityPeriod.human_attribute_name(:courses) %></dt>
+        <dd><%= render 'courses', courses: period.courses %></dd>
       </div>
     </dl>
-    <p class="mt-4 text-sm text-gray-600"><%= t('.manage_hint') %></p>
-
-    <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-6">
-      <%= link_to t('defaults.back'), admin_course_unavailability_periods_path,
-                  class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
-      <%= link_to t('defaults.edit'), [:edit, :admin, @course_unavailability_period],
-                  class: "inline-flex items-center px-3 py-1.5 border border-yellow-600 text-yellow-600 hover:bg-yellow-50 text-sm rounded-md" %>
-      <%= button_to t('defaults.destroy'), [:admin, @course_unavailability_period], method: :delete,
-                    class: "px-3 py-1.5 border border-red-600 text-red-600 hover:bg-red-50 text-sm rounded-md" %>
-    </div>
+    <p class="mt-4 text-sm text-muted"><%= t('.manage_hint') %></p>
+  </section>
+  <div class="mt-6">
+    <%= link_to t('defaults.back'), admin_course_unavailability_periods_path, class: 'btn btn-secondary' %>
   </div>
-</div>
+<% end %>
