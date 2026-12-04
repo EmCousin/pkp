@@ -1,33 +1,25 @@
-<div class="container">
-  <%= form_for [:admin, @subscription, :credit_notes],
-               data: { turbo: false } do |form| %>
+<% content_for :title, t('admin.subscriptions.show.generate_credit_note') %>
+
+<%= admin_page(title: t('admin.subscriptions.show.generate_credit_note'), lead: "##{@subscription.id} · #{@subscription.member.full_name}", width: :narrow) do %>
+  <%= form_with model: @subscription, scope: :subscription, url: admin_subscription_credit_notes_path(@subscription),
+                method: :post, skip_default_ids: false, data: { turbo: false }, class: 'card' do |form| %>
     <% if @subscription.errors.any? %>
-      <div id="error_explanation">
-        <ul>
-          <% @subscription.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
+      <div class="mb-5">
+        <%= alert_tag(tone: :danger) { @subscription.errors.full_messages.to_sentence } %>
       </div>
     <% end %>
 
-    <div class="form-group">
-      <%= form.label :credit_note_amount %>
-      <%= form.number_field :credit_note_amount, min: 0, max: @subscription.fee, step: 0.1, placeholder: "maximum #{@subscription.fee}", class: "form-control" %>
+    <p class="mb-4 text-[15px]"><%= @subscription.description %> · <%= number_to_euros(@subscription.fee) %></p>
+    <div class="field">
+      <%= form.label :credit_note_amount, class: 'label' %>
+      <%= form.number_field :credit_note_amount, required: true, min: 0.01, max: @subscription.fee, step: 0.01,
+                            class: 'input sm:w-48', aria: { describedby: 'credit-note-amount-hint' } %>
+      <span id="credit-note-amount-hint" class="hint"><%= t('.amount_hint', max: number_to_euros(@subscription.fee)) %></span>
     </div>
 
-    <div class="form-group">
-      <%= form.label :reason %>
-      <%= form.select :reason,
-          options_for_select(CreditNote.reasons_for_select),
-          { include_blank: true },
-          required: true,
-          class: 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white' %>
-    </div>
-
-    <div class="actions">
-      <%= form.submit t('defaults.save'), class: "btn btn-dark float-lg-right" %>
-      <%= link_to t('defaults.back'), %i[admin subscriptions], class: "btn btn-link float-left" %>
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <%= link_to t('defaults.back'), [:admin, @subscription], class: 'btn btn-secondary' %>
+      <%= form.submit t('.submit'), class: 'btn btn-primary' %>
     </div>
   <% end %>
-</div>
+<% end %>

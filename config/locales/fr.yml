@@ -795,9 +795,12 @@ fr:
     credit_notes:
       new:
         pennylane_invoice: Cette facture est finalisée dans Pennylane. Créez l'avoir directement dans Pennylane.
+        amount_hint: "Au plus %{max}. Le PDF de l'avoir est joint à l'inscription."
+        submit: Générer l'avoir
       create:
         success: Avoir généré
         pennylane_invoice: Cette facture est finalisée dans Pennylane. Créez l'avoir directement dans Pennylane.
+        invalid_amount: "doit être supérieur à 0 et au plus égal à la cotisation (%{max})"
     invoices:
       show:
         title: Facture Pennylane
@@ -811,8 +814,12 @@ fr:
       create:
         queued: La synchronisation de la facture avec Pennylane a été relancée
         not_queued: La facture nécessite un paiement validé ou un échec de synchronisation avant d'être relancée
+      edit:
+        title: Joindre une facture
+        hint: Facture établie en dehors de Pennylane, au format PDF ou image.
+        pennylane_invoice: Cette inscription a une facture Pennylane. Gérez-la directement dans Pennylane.
       update:
-        success: Facture générée
+        success: Facture jointe
 
     members:
       index:
@@ -892,6 +899,7 @@ fr:
         not_paid_yet: En attente de paiement
         generate_invoice: Générer une facture
         generate_credit_note: Générer un avoir
+        upload_invoice: Joindre une facture
         preview_invoice: Prévisualiser la facture
         invoice_pending: Facture Pennylane en attente de synchronisation
         retry_invoice: Réessayer la création de la facture
