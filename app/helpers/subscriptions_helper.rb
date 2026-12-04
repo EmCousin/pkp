@@ -25,6 +25,31 @@ module SubscriptionsHelper
     { title:, eyebrow: subscription.description }
   end
 
+  SUBSCRIPTION_STATUS_TONES = { pending: :warning, confirmed: :success, archived: :neutral }.freeze
+
+  def subscription_status_badge(subscription)
+    badge_tag Subscription.human_attribute_name(subscription.status), tone: SUBSCRIPTION_STATUS_TONES.fetch(subscription.status.to_sym, :neutral)
+  end
+
+  def subscription_payment_method_badge(subscription)
+    return tag.span(t('defaults.na'), class: 'text-muted') unless subscription.payment_method?
+
+    badge_tag Subscription.human_attribute_name(subscription.payment_method)
+  end
+
+  # Where the enrollment stands as a whole, for the admin subscription page.
+  def subscription_completion_badge(subscription, medical_certificate:)
+    if subscription.confirmed?
+      badge_tag t('admin.subscriptions.show.confirmed_status'), tone: :success
+    elsif subscription.pending_confirmation?(medical_certificate:)
+      badge_tag t('admin.subscriptions.show.pending_confirmation_status'), tone: :warning
+    elsif subscription.archived?
+      badge_tag t('admin.subscriptions.show.archived_status')
+    else
+      badge_tag t('admin.subscriptions.show.incomplete_status'), tone: :danger
+    end
+  end
+
   def subscriptions_year_select_options(year)
     options = (2019..Subscription.current_year).reverse_each.map { |y| ["#{y} - #{y + 1}", y] }
     options_for_select(options, year)

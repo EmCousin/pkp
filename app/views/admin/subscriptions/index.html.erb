@@ -1,90 +1,67 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-  <div class="mb-8">
-    <h1 class="text-2xl text-center font-bold mb-4 text-slate-800">
-      <%= Subscription.model_name.human.pluralize %>
-      <% if params[:year].present? %>
-        <%= params[:year] %> - <%= params[:year].to_i + 1 %>
-      <% else %>
-        <%= Subscription.current_year %> - <%= Subscription.next_year %>
-      <% end %>
-    </h1>
+<% year = params[:year].presence&.to_i || Subscription.current_year %>
+<% title = "#{Subscription.model_name.human.pluralize} #{year} - #{year + 1}" %>
+<% content_for :title, title %>
 
-    <div class="border-b border-gray-200 mb-6"></div>
+<%= admin_page(title:, actions: link_to(t('.new'), %i[new admin subscription], class: 'btn btn-primary btn-sm')) do %>
+  <section class="card mb-6" aria-labelledby="subscription-filters">
+    <h2 id="subscription-filters" class="font-semibold"><%= t('.filters.title') %></h2>
+    <p class="text-sm text-muted"><%= t('.filters.description') %></p>
 
-    <div class="w-full p-4 sm:p-6 bg-slate-50 border border-slate-200 rounded-lg shadow-sm">
-      <%= form_with url: %i[admin subscriptions],
-                    local: true,
-                    method: :get,
-                    class: "space-y-5" do |f| %>
-        <div>
-          <h2 class="text-base font-semibold text-slate-900"><%= t('.filters.title') %></h2>
-          <p class="mt-1 text-sm text-slate-600"><%= t('.filters.description') %></p>
+    <%= form_with url: %i[admin subscriptions], local: true, method: :get, class: 'mt-4' do |f| %>
+      <div class="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="field">
+          <%= f.label :status, Subscription.human_attribute_name(:status), class: 'label', for: 'filter_status' %>
+          <%= f.select :status, subscriptions_status_select_options(params[:status]), { include_blank: t('.filters.all') }, id: 'filter_status', class: 'input' %>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div>
-            <%= f.label :status, Subscription.human_attribute_name(:status), class: 'block text-sm font-medium text-gray-700 mb-1' %>
-            <%= f.select :status, subscriptions_status_select_options(params[:status]), { include_blank: t('.filters.all') }, class: 'block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white' %>
-          </div>
-          <div>
-            <%= f.label :year, Subscription.human_attribute_name(:year), class: 'block text-sm font-medium text-gray-700 mb-1' %>
-            <%= f.select :year, subscriptions_year_select_options(params[:year]), { include_blank: t('.filters.all') }, class: 'block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white' %>
-          </div>
-          <div>
-            <%= f.label :level, Member.human_attribute_name(:level), class: 'block text-sm font-medium text-gray-700 mb-1' %>
-            <%= f.select :level, subscriptions_level_select_options(params[:level]), { include_blank: t('.filters.all') }, class: 'block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white' %>
-          </div>
-          <div>
-            <%= f.label :course_ids, t('.filters.courses'), class: 'block text-sm font-medium text-gray-700 mb-1' %>
-            <%= f.grouped_collection_select :course_ids, Current.platform.categories.order(:title), :courses, :title, :id, :title,
-                                            { include_blank: t('.filters.all'), multiple: true, selected: params[:course_ids] },
-                                            class: 'block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white',
-                                            data: { controller: 'select' }, id: 'course_ids' %>
-          </div>
-          <div>
-            <%= f.label :camp_id, Camp.model_name.human, class: 'block text-sm font-medium text-gray-700 mb-1' %>
-            <%= f.collection_select :camp_id, Current.platform.camps.order(starts_at: :desc), :id, :title,
-                                    { include_blank: t('.filters.all'), selected: params[:camp_id] },
-                                    class: 'block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white' %>
-          </div>
-          <div>
-            <%= f.label :discovery_session_id, DiscoverySession.model_name.human, class: 'block text-sm font-medium text-gray-700 mb-1' %>
-            <%= f.collection_select :discovery_session_id, Current.platform.discovery_sessions.includes(:course).order(starts_at: :desc), :id,
-                                    ->(session) { "#{session.course.title} - #{session.discovery_session_date}" },
-                                    { include_blank: t('.filters.all'), selected: params[:discovery_session_id] },
-                                    class: 'block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm bg-white' %>
-          </div>
+        <div class="field">
+          <%= f.label :year, Subscription.human_attribute_name(:year), class: 'label', for: 'filter_year' %>
+          <%= f.select :year, subscriptions_year_select_options(params[:year]), { include_blank: t('.filters.all') }, id: 'filter_year', class: 'input' %>
         </div>
-
-        <div class="flex justify-end">
-          <%= f.submit t('defaults.filter'), class: "w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md font-medium" %>
+        <div class="field">
+          <%= f.label :level, Member.human_attribute_name(:level), class: 'label', for: 'filter_level' %>
+          <%= f.select :level, subscriptions_level_select_options(params[:level]), { include_blank: t('.filters.all') }, id: 'filter_level', class: 'input' %>
         </div>
-      <% end %>
-    </div>
-  </div>
-
-  <div class="bg-white shadow-sm rounded-lg p-6">
-    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
-      <%= link_to t('.new'), %i[new admin subscription],
-          class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md" %>
-    </div>
-
-    <div class="grid grid-cols-1 gap-4">
-      <% if @subscriptions.empty? %>
-        <div class="text-center py-12">
-          <p class="text-gray-500 mb-4"><%= t('.no_subscriptions') %></p>
-          <%= link_to t('.new'), %i[new admin subscription],
-              class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md" %>
+        <div class="field">
+          <%= f.label :course_ids, t('.filters.courses'), class: 'label', for: 'course_ids' %>
+          <%= f.grouped_collection_select :course_ids, Current.platform.categories.order(:title), :courses, :title, :id, :title,
+                                          { include_blank: t('.filters.all'), multiple: true, selected: params[:course_ids] },
+                                          class: 'input', data: { controller: 'select' }, id: 'course_ids' %>
         </div>
-      <% else %>
-        <%= render partial: 'subscription', collection: @subscriptions, as: :subscription %>
-      <% end %>
-    </div>
+        <div class="field">
+          <%= f.label :camp_id, Camp.model_name.human, class: 'label', for: 'filter_camp_id' %>
+          <%= f.collection_select :camp_id, Current.platform.camps.order(starts_at: :desc), :id, :title,
+                                  { include_blank: t('.filters.all'), selected: params[:camp_id] },
+                                  id: 'filter_camp_id', class: 'input' %>
+        </div>
+        <div class="field">
+          <%= f.label :discovery_session_id, DiscoverySession.model_name.human, class: 'label', for: 'filter_discovery_session_id' %>
+          <%= f.collection_select :discovery_session_id, Current.platform.discovery_sessions.includes(:course).order(starts_at: :desc), :id,
+                                  ->(session) { "#{session.course.title} - #{session.discovery_session_date}" },
+                                  { include_blank: t('.filters.all'), selected: params[:discovery_session_id] },
+                                  id: 'filter_discovery_session_id', class: 'input' %>
+        </div>
+      </div>
 
-    <% unless params[:no_paginate] == '1' %>
-      <div class="mt-6">
-        <%= paginate @subscriptions %>
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <%= link_to t('.filters.reset'), %i[admin subscriptions], class: 'btn btn-secondary' %>
+        <%= f.submit t('defaults.filter'), class: 'btn btn-secondary', name: nil %>
       </div>
     <% end %>
-  </div>
-</div>
+  </section>
+
+  <% if @subscriptions.empty? %>
+    <section class="card text-center">
+      <p class="text-muted"><%= t('.no_subscriptions') %></p>
+    </section>
+  <% else %>
+    <div class="space-y-3">
+      <%= render partial: 'subscription', collection: @subscriptions, as: :subscription %>
+    </div>
+  <% end %>
+
+  <% unless params[:no_paginate] == '1' %>
+    <div class="mt-6">
+      <%= paginate @subscriptions %>
+    </div>
+  <% end %>
+<% end %>
