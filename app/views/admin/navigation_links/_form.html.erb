@@ -1,22 +1,22 @@
 <% content_for :title, title %>
 
-<div class="max-w-2xl mx-auto px-4 py-8">
-  <h1 class="text-2xl text-center font-bold mb-4 text-amber-500"><%= title %></h1>
-  <div class="border-b border-gray-200 mb-6"></div>
+<%= admin_page(title:, width: :narrow) do %>
 
   <% form_url = navigation_link.persisted? ? admin_navigation_link_path(navigation_link) : admin_navigation_links_path %>
   <%= form_with model: navigation_link, scope: :navigation_link, url: form_url, skip_default_ids: false,
-                 class: "space-y-6 bg-white border border-gray-200 rounded-lg p-6" do |form| %>
+                 class: "card space-y-5" do |form| %>
     <% if navigation_link.errors.any? %>
-      <ul class="list-disc rounded-md border border-red-300 bg-red-50 p-4 pl-8 text-sm text-red-800" role="alert">
-        <% navigation_link.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
+      <%= alert_tag(tone: :danger) do %>
+        <ul class="list-disc pl-5">
+          <% navigation_link.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      <% end %>
     <% end %>
 
-    <% field_class = "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-    <% label_class = "block text-sm font-medium text-gray-700 mb-1" %>
+    <% field_class = 'input' %>
+    <% label_class = 'label' %>
 
     <%= render 'label_fields', form:, field_class:, label_class: %>
 
@@ -24,7 +24,7 @@
       <%= form.label :url, class: label_class %>
       <%= form.text_field :url, class: field_class, required: true, maxlength: 2048, inputmode: "url",
                           autocapitalize: "none", spellcheck: false, aria: { describedby: "navigation-url-hint" } %>
-      <p class="mt-1 text-sm text-gray-600" id="navigation-url-hint"><%= t('.url_hint') %></p>
+      <p class="hint" id="navigation-url-hint"><%= t('.url_hint') %></p>
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2">
@@ -44,13 +44,12 @@
       <%= form.label :position, class: label_class %>
       <%= form.number_field :position, class: "#{field_class} sm:w-32", required: true, min: 1,
                             aria: { describedby: "navigation-position-hint" } %>
-      <p class="mt-1 text-sm text-gray-600" id="navigation-position-hint"><%= t('.position_hint') %></p>
+      <p class="hint" id="navigation-position-hint"><%= t('.position_hint') %></p>
     </div>
 
-    <div class="flex flex-wrap items-center justify-end gap-4">
-      <%= link_to t('defaults.cancel'), admin_navigation_links_path,
-                  class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
-      <%= form.submit t('defaults.save'), class: "rounded-md bg-slate-800 px-4 py-2 text-white hover:bg-slate-900" %>
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <%= link_to t('defaults.cancel'), admin_navigation_links_path, class: 'btn btn-secondary' %>
+      <%= form.submit t('defaults.save'), class: 'btn btn-primary' %>
     </div>
   <% end %>
-</div>
+<% end %>

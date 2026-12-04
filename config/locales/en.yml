@@ -290,6 +290,8 @@ en:
     confirmations:
       destroy:
         success: "Unsubscribed successfully"
+  admin_pages:
+    eyebrow: Administration
   devise:
     registrations:
       new:

@@ -399,6 +399,8 @@ fr:
     confirmations:
       destroy:
         success: Désabonnement réussi
+  admin_pages:
+    eyebrow: Administration
   auth_pages:
     eyebrow: Parkour Paris
   devise:

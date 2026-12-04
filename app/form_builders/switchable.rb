@@ -13,9 +13,11 @@ module Switchable
     z-[-1]
   ].freeze
 
+  # Off track uses control (3.6:1 on white), on track brand-ink: brand on white is under the 3:1 minimum for controls.
+  # The input is the focusable element, so the focus ring is drawn on the slider through peer-focus-visible.
   SWITCH_SLIDER_DEFAULT_CLASSES = %w[
-    bg-gray-200
-    peer-checked:bg-slate-800
+    bg-control
+    peer-checked:bg-brand-ink
     relative
     inline-flex
     flex-shrink-0
@@ -28,10 +30,12 @@ module Switchable
     transition-colors
     ease-in-out
     duration-200
-    focus:outline-none
-    focus:ring-2
-    focus:ring-offset-2
-    focus:ring-indigo-500
+    peer-focus-visible:outline
+    peer-focus-visible:outline-[3px]
+    peer-focus-visible:outline-offset-2
+    peer-focus-visible:outline-brand-ink
+    peer-disabled:cursor-not-allowed
+    peer-disabled:opacity-50
     after:translate-x-0
     after:peer-checked:translate-x-5
     after:pointer-events-none
@@ -82,11 +86,11 @@ module Switchable
   end
 
   def switch_label(label_name)
-    @template.tag.span(class: 'text-sm font-medium text-gray-900') { label_name }
+    @template.tag.span(class: 'text-sm font-medium text-ink') { label_name }
   end
 
   def switch_hint(hint)
-    @template.tag.span(class: 'text-sm font-normal text-gray-500') { hint }
+    @template.tag.span(class: 'text-sm font-normal text-muted') { hint }
   end
 
   def switch_aria_options(label_name, hint, _method)
