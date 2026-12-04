@@ -8,7 +8,7 @@ module SubscriptionsHelper
   # Annual steps only open for the current season (AnnualSubscription#completion_open?), so the eyebrow uses it.
   # A helper rather than a layout partial, so lazy t('.key') lookups in the block stay relative to the calling view.
   def enrollment_step(title:, step: nil, step_label: nil, eyebrow: nil, lead: nil, &)
-    tag.div(class: 'font-brand mx-auto max-w-xl rounded-2xl bg-canvas px-4 py-6 text-ink sm:px-8') do
+    tag.div(class: 'mx-auto max-w-xl rounded-2xl bg-canvas px-4 py-6 text-ink sm:px-8') do
       header = render('shared/page_header',
                       eyebrow: eyebrow || t('dashboard.terms.edit.year', year: Subscription.current_year, next_year: Subscription.next_year),
                       title:,

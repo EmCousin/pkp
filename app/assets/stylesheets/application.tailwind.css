@@ -27,6 +27,12 @@
   src: url("./barlow-600.woff2") format("woff2");
 }
 
+/* Page shell: the footer sits at the bottom of short pages. dvh follows the mobile browser toolbar; vh is the fallback. */
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 body::before {
   content: "";
   position: fixed;
