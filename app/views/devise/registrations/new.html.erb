@@ -68,7 +68,7 @@
         <%= f.check_box :terms_of_service, required: true, class: 'checkbox' %>
         <%= f.label :terms_of_service, class: 'text-[15px]' do %>
           <%= t('.i_have_read_and_accept') %>
-          <%= link_to t('.terms_of_service'), legal_mentions_path, target: '_blank', rel: 'noopener', class: 'link' %>
+          <%= link_to t('.terms_of_service'), legal_mentions_path, target: '_blank', rel: 'noopener noreferrer', class: 'link' %>
         <% end %>
       </div>
       <%= f.error_for :terms_of_service, full_messages: true %>

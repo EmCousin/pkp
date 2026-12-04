@@ -21,12 +21,12 @@
         <% end %>
         <% if subscription.form.attached? %>
           <%= link_to t('admin.subscriptions.show.download_subscription_form'), rails_blob_path(subscription.form),
-                      class: item_class, data: { turbo_frame: '_top' }, target: '_blank', rel: 'noopener' %>
+                      class: item_class, data: { turbo_frame: '_top' }, target: '_blank', rel: 'noopener noreferrer' %>
         <% end %>
         <% if medical_certificate.valid? %>
           <%= link_to t('admin.subscriptions.show.download_medical_certificate'),
                       rails_blob_path(medical_certificate.attachment, disposition: 'attachment'),
-                      class: item_class, data: { turbo_frame: '_top' }, target: '_blank', rel: 'noopener' %>
+                      class: item_class, data: { turbo_frame: '_top' }, target: '_blank', rel: 'noopener noreferrer' %>
         <% end %>
       </div>
 

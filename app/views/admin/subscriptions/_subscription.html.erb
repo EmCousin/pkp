@@ -93,7 +93,7 @@
     </li>
     <% if subscription.stripe_payment_intent_id? %>
       <li>
-        <%= link_to t('.stripe_payment_intent_url'), subscription.stripe_payment_intent_url, class: 'link', target: '_blank', rel: 'noopener' %>
+        <%= link_to t('.stripe_payment_intent_url'), subscription.stripe_payment_intent_url, class: 'link', target: '_blank', rel: 'noopener noreferrer' %>
       </li>
     <% end %>
   </ul>
