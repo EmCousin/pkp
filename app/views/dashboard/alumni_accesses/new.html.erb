@@ -1,18 +1,20 @@
 <% content_for :title, t('.title') %>
 
 <%= enrollment_step(title: t('.title'), lead: t('.headline')) do %>
-  <%= image_tag 'vacances.webp', alt: '', class: 'mb-4 h-48 w-full rounded-2xl object-cover' %>
-  <%= form_with model: @alumni_access, url: dashboard_alumni_access_path, method: :post, skip_default_ids: false, class: 'card' do |f| %>
-    <div class="field">
-      <%= f.label :username, AlumniAccess.human_attribute_name(:username), class: 'label' %>
-      <%= f.text_field :username, required: true, autocomplete: 'username', class: 'input' %>
-      <%= f.error_for :username, full_messages: true %>
-    </div>
-    <div class="field">
-      <%= f.label :password, AlumniAccess.human_attribute_name(:password), class: 'label' %>
-      <%= f.password_field :password, required: true, autocomplete: 'current-password', class: 'input' %>
-      <%= f.error_for :password, full_messages: true %>
-    </div>
-    <%= f.submit t('defaults.continue'), class: 'btn btn-primary btn-block' %>
-  <% end %>
+  <div class="grid gap-4 sm:grid-cols-2 sm:items-start">
+    <%= image_tag 'vacances.webp', alt: '', width: 347, height: 435, class: 'h-auto w-full rounded-2xl' %>
+    <%= form_with model: @alumni_access, url: dashboard_alumni_access_path, method: :post, skip_default_ids: false, class: 'card' do |f| %>
+      <div class="field">
+        <%= f.label :username, AlumniAccess.human_attribute_name(:username), class: 'label' %>
+        <%= f.text_field :username, required: true, autocomplete: 'username', class: 'input' %>
+        <%= f.error_for :username, full_messages: true %>
+      </div>
+      <div class="field">
+        <%= f.label :password, AlumniAccess.human_attribute_name(:password), class: 'label' %>
+        <%= f.password_field :password, required: true, autocomplete: 'current-password', class: 'input' %>
+        <%= f.error_for :password, full_messages: true %>
+      </div>
+      <%= f.submit t('defaults.continue'), class: 'btn btn-primary btn-block' %>
+    <% end %>
+  </div>
 <% end %>
