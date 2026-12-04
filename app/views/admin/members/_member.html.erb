@@ -1,62 +1,40 @@
-<div class="block border bg-white rounded-lg shadow-sm p-4">
-  <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-    <div class="flex-shrink-0">
-      <% if member.avatar.attached? %>
-        <%= image_tag member.avatar.variant(:mini), class: "w-12 h-12 rounded-full object-cover" %>
-      <% else %>
-        <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center">
-          <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
-          </svg>
-        </div>
-      <% end %>
-    </div>
+<%# locals: (member:) -%>
+<% item_class = 'block w-full px-4 py-2 text-left text-sm text-ink hover:bg-canvas focus-visible:bg-canvas focus-visible:outline-none' %>
+<li class="card flex flex-wrap items-center gap-4 p-4">
+  <% if member.avatar.attached? %>
+    <%= image_tag member.avatar.variant(:mini), alt: '', class: 'h-12 w-12 shrink-0 rounded-full object-cover' %>
+  <% else %>
+    <span class="h-12 w-12 shrink-0 rounded-full bg-line" aria-hidden="true"></span>
+  <% end %>
 
-    <div class="flex-grow">
-      <div class="flex flex-wrap items-center gap-x-2">
-        <%= link_to member.full_name, [:admin, member], class: 'font-medium' %>
-        <% if member.user.admin? %>
-          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
-            <%= t('admin.members.show.admin_label') %>
-          </span>
+  <div class="min-w-0 flex-1">
+    <p class="flex flex-wrap items-center gap-2">
+      <%= link_to member.full_name, [:admin, member], class: 'font-semibold hover:underline' %>
+      <%= badge_tag t('admin.members.show.admin_label'), tone: :brand if member.user.admin? %>
+    </p>
+    <p class="text-sm text-muted">
+      <%= member.birthdate&.strftime('%d/%m/%Y') %> · <%= member.age %> ans
+    </p>
+    <p class="truncate text-sm text-muted"><%= member.email %></p>
+  </div>
+
+  <div class="relative">
+    <details class="group">
+      <summary class="btn btn-secondary btn-sm cursor-pointer list-none">
+        <%= t('defaults.action') %>
+        <svg class="h-4 w-4 transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+        </svg>
+      </summary>
+      <div class="absolute right-0 z-10 mt-2 w-48 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg">
+        <%= link_to t('defaults.show'), [:admin, member], class: item_class, data: { turbo_frame: '_top' } %>
+        <%= link_to t('defaults.edit'), [:edit, :admin, member], class: item_class, data: { turbo_frame: '_top' } %>
+        <% if member.destroyable? %>
+          <%= button_to t('defaults.destroy'), [:admin, member], method: :delete,
+                        data: { turbo_confirm: t('defaults.are_you_sure') },
+                        class: 'block w-full px-4 py-2 text-left text-sm font-medium text-danger hover:bg-danger-soft focus-visible:bg-danger-soft focus-visible:outline-none' %>
         <% end %>
       </div>
-      <div class="text-sm text-gray-500 mt-1">
-        <%= member.birthdate&.strftime("%d/%m/%Y") %> - <%= member.age %> ans
-      </div>
-      <div class="text-sm text-gray-500">
-        <%= member.email %>
-      </div>
-    </div>
-
-    <div class="relative">
-      <details class="group">
-        <summary class="flex cursor-pointer items-center rounded-md px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-          <%= t('defaults.action') %>
-          <svg class="ml-2 h-5 w-5 text-white transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-          </svg>
-        </summary>
-        <div class="absolute right-0 z-10 mt-2 w-56 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 divide-y divide-gray-100">
-          <%= link_to t('defaults.show'),
-                      [:admin, member],
-                      class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50",
-                      data: { turbo_frame: '_top' } %>
-
-          <%= link_to t('defaults.edit'),
-                      [:edit, :admin, member],
-                      class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50",
-                      data: { turbo_frame: '_top' } %>
-
-          <% if member.destroyable? %>
-            <%= button_to t('defaults.destroy'),
-                          [:admin, member],
-                          method: :delete,
-                          data: { turbo_confirm: t('defaults.are_you_sure') },
-                          class: "w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-50" %>
-          <% end %>
-        </div>
-      </details>
-    </div>
+    </details>
   </div>
-</div>
+</li>

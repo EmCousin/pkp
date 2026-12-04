@@ -826,6 +826,10 @@ fr:
         personal_info: Informations personnelles
       new:
         title: Ajouter un membre
+      form:
+        student: Élève
+        account: Compte
+        select_level: Sélectionner un niveau
       create:
         success: Membre créé
       edit:
