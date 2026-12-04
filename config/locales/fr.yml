@@ -408,13 +408,9 @@ fr:
     passwords:
       new:
         lead: Indiquez l'adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.
-      edit:
-        title: Créer un nouveau mot de passe
-        minimum_characters: "%{length} caractères minimum"
     registrations:
       new:
         lead: Un seul compte suffit pour inscrire plusieurs élèves.
-        minimum_characters: "%{length} caractères min."
         i_have_read_and_accept: J'ai lu et accepte les
         terms_of_service: Conditions Générales d'Utilisation
         signup: S'inscrire
@@ -427,12 +423,8 @@ fr:
         if_you_are_alumni: Si vous êtes un·e ancien·ne élève, vous pouvez vous connecter/inscrire, puis cliquer sur "Inscription annuelle" puis sur "Je suis un·e ancien·ne élève"
       edit:
         title: Modifier mon compte
-        delete_my_account: Supprimer mon compte
         click_below_to_delete_your_account: Pour supprimer votre compte, cliquez sur le bouton ci-dessous.
         warning_cannot_be_undone: Les données relatives à votre compte seront immédiatement détruites. Cette action est irréversible.
-        leave_blank_if_you_wont_change_it: Uniquement si vous souhaitez le modifier
-        current_password_needed: nécessaire pour confirmer vos modifications
-        minimum_characters: "%{length} caractères min"
         are_you_sure: Cette action est irréversible. Cliquez sur OK pour supprimer définivement votre compte.
         finalized_event_registration: Votre compte ne peut pas être supprimé tant qu'il contient une inscription avec un paiement initié, confirmée ou payée.
       destroy:
@@ -1024,7 +1016,6 @@ fr:
         closed: Les inscriptions à cette séance sont fermées.
         full: Cette séance est complète.
         choose_member: Choisissez le participant à inscrire
-        pay: Payer
         unsubscribe: Se désinscrire
         confirm_unsubscribe: Êtes-vous sûr de vouloir annuler cette inscription ?
         subscribe_with: S'inscrire avec %{member}
@@ -1046,31 +1037,15 @@ fr:
         duration_days:
           one: "%{count} jour"
           other: "%{count} jours"
-        participants: participants
-        price: "%{price}"
         capacity:
           one: "%{current}/%{count} place"
           other: "%{current}/%{count} places"
-        view: "Voir"
-        edit: "Modifier"
-        delete: "Supprimer"
-        confirm_delete: "Êtes-vous sûr de vouloir supprimer ce stage ?"
         view_details: "Voir les détails"
       index:
         title: "Stages disponibles"
         description: "Découvrez nos stages et inscrivez-vous !"
         no_camps_title: "Aucun stage disponible"
         no_camps_description: "Il n'y a actuellement aucun stage disponible."
-      payment_proofs:
-        edit:
-          title: "Joindre un justificatif de paiement"
-          upload_payment_proof: "Joindre un justificatif"
-          already_paid_for: "%{member} a déjà payé pour ce stage"
-        form:
-          accepted_formats: "Formats acceptés : PDF, JPG, JPEG, PNG"
-        update:
-          success: "Justificatif de paiement ajouté avec succès !"
-          already_paid_for: "%{member} a déjà payé pour ce stage"
       show:
         unavailable: "Ce stage n'est plus disponible."
         back_to_camps: "Retour aux stages"
@@ -1087,12 +1062,8 @@ fr:
           other: "%{current}/%{count} places occupées"
         fully_booked: "Complet"
         subscription: "Inscription"
-        already_subscribed: "Déjà inscrit"
-        confirm_unsubscribe: "Êtes-vous sûr de vouloir vous désinscrire de ce stage ?"
-        available_for_subscription: "Disponible pour inscription"
         choose_member: "Choisissez un membre pour vous inscrire :"
         no_eligible_members: "Aucun autre membre éligible"
-        need_confirmed_subscription: "Vous devez avoir une inscription confirmée pour vous inscrire aux stages."
         add_member: Ajouter un participant
         add_member_description: Ajoutez une autre personne correspondant au public de ce stage.
         description: "Description"
@@ -1105,8 +1076,6 @@ fr:
       subscription:
         unsubscribe: "Se désinscrire"
         subscribe_with: "S'inscrire avec %{member}"
-        pay: Payer en ligne
-        upload_payment_proof: Justificatif
         internal_rate: Tarif élève
         external_rate: Tarif externe
         unsubscribe_confirm: Êtes-vous sûr de vouloir désinscrire %{member} de ce stage ?
@@ -1155,12 +1124,8 @@ fr:
       cancel_confirm: Êtes-vous sûr de vouloir annuler cette inscription ?
 
     subscription:
-      subscription_form: Formulaire d'inscription
-      download_subscription_form: Télécharger le formulaire d'inscription
-      upload_signed_form: Retourner le formulaire signé
       upload_medical_certificate: Joindre le certificat médical
       download_medical_certificate: Télécharger le certificat médical
-      change_signed_form: Remplacer le formulaire
       change_medical_certificate: Remplacer le certificat médical
       delete_medical_certificate: Supprimer le certificat médical
       delete_medical_certificate_confirmation: Êtes-vous sûr·e de vouloir supprimer ce certificat médical ?
@@ -1174,19 +1139,12 @@ fr:
       doctor_certified: J'ai un certificat médical
       medical_certificate_from_season: Certificat valide déposé en %{season}
       certify_doctor: Certifier par un médecin
-      terms_not_accepted: Conditions non acceptées
-      doctor_not_certified: Non certifié par un médecin
-      payment: Cotisation
       payment_confirmed: J'ai réglé ma cotisation
       pay: Régler ma cotisation
-      level: Niveau
-      upload_payment_proof: Joindre un justificatif de paiement
-      change_payment_proof: Remplacer le justificatif
       payment_proof_in_review: Votre justificatif de paiement est en cours de vérification.
       download_payment_proof: Télécharger le justificatif
       pay_directly: Payer directement par carte bancaire
       additional_subscriptions: "Inscriptions supplémentaires"
-      additional_courses: "Cours supplémentaires"
       see_courses:
         one: Voir le cours
         other: Voir les %{count} cours
@@ -1221,7 +1179,6 @@ fr:
         lead: Indiquez qui vous inscrivez, puis choisissez ses créneaux.
         step: Cours
       form:
-        or: ou
         member: Membre
         member_missing: Pas dans la liste ?
         add_member: Ajouter un membre
@@ -1281,15 +1238,9 @@ fr:
       show:
         title: C'est tout bon !
         success: Votre règlement de %{amount} a été traité avec succès.
-        payment_details: Détails du paiement
         payment_date: Date du paiement
         payment_method: Méthode
         reference: Référence
-        payment_methods:
-          credit_card: Carte bancaire
-          cash: Espèces
-          check: Chèque
-          transfer: Virement
         back_to_dashboard: Retour au tableau de bord
         back_to_subscription: Voir les détails de mon inscription
         next_steps: Prochaines étapes
@@ -1313,13 +1264,9 @@ fr:
         no_javascript: "Activez JavaScript pour payer par carte, ou réglez par virement :"
         pay_by_transfer: Voir les coordonnées pour le virement
         title: Payer par carte bancaire
-        payment_by_card: Paiement par carte bancaire
         pay: Payer %{amount}
         paying: "En cours de paiement..."
         already_paid: Vous avez déjà payé votre commande.
-        already_paid_title: Vous avez déjà réglé votre cotisation par virement?
-        already_paid_description: Vous pouvez joindre le justificatif de paiement ci-dessous.
-        upload_payment_proof: Joindre un justificatif de paiement
         payment_already_submitted: Un paiement ou un justificatif a déjà été enregistré pour cette inscription.
       create:
         success: Inscription payée avec succès !
@@ -1333,11 +1280,9 @@ fr:
       form:
         explanation: Pour valider votre inscription, vous devez avoir un certificat médical autorisant la pratique du Parkour délivré par un médecin.
         doctor_certified: Je certifie avoir un certificat médical pour cette inscription
-        already_certified: Vous avez déjà indiqué avoir un certificat médical pour cette inscription.
         you_can_upload_it_later: Vous pouvez joindre le certificat médical plus tard, mais il est obligatoire pour valider votre inscription.
       update:
         success: Inscription mise à jour
-        already_certified: Vous avez déjà indiqué avoir un certificat médical pour cette inscription.
       destroy:
         success: Certificat médical supprimé
         confirmed: Vous ne pouvez pas supprimer le certificat médical d'une inscription déjà confirmée. Contactez-nous si besoin.

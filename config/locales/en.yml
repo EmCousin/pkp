@@ -291,13 +291,8 @@ en:
       destroy:
         success: "Unsubscribed successfully"
   devise:
-    passwords:
-      edit:
-        title: "Create a new password"
-        minimum_characters: "%{length} characters minimum"
     registrations:
       new:
-        minimum_characters: "%{length} characters min."
         i_have_read_and_accept: "I have read and accept the"
         terms_of_service: "Terms of Service"
         signup: "Sign Up"
@@ -311,12 +306,8 @@ en:
         if_you_are_alumni: "If you are an alumnus, you can log in/register, then click on 'Choose my courses' and then 'I am an alumnus'"
       edit:
         title: "Edit my account"
-        delete_my_account: "Delete my account"
         click_below_to_delete_your_account: "To delete your account, click the button below."
         warning_cannot_be_undone: "The data related to your account will be immediately destroyed. This action is irreversible."
-        leave_blank_if_you_wont_change_it: "Only if you want to change it"
-        current_password_needed: "needed to confirm your changes"
-        minimum_characters: "%{length} characters min"
         are_you_sure: "This action is irreversible. Click OK to permanently delete your account."
 
   shared:

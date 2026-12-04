@@ -147,9 +147,7 @@ Rails.application.routes.draw do
       resource :payment, only: [:show, :new]
     end
     resources :camps, only: [:index, :show] do
-      resources :subscriptions, only: [:create, :destroy], controller: 'camps/subscriptions' do
-        resource :payment_proof, only: [:edit, :update], module: :camps
-      end
+      resources :subscriptions, only: [:create, :destroy], controller: 'camps/subscriptions'
       resources :registrations, only: [:create, :destroy], controller: 'camps/registrations'
     end
     resources :discovery_sessions, only: %i[index show create] do
