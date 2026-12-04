@@ -37,13 +37,13 @@
     {
       "warning_type": "Cross-Site Scripting",
       "warning_code": 4,
-      "fingerprint": "cca2d9563c48327830ab69916da425bd8e137dd7ff5d1b2021b1e99babecc5b2",
+      "fingerprint": "cc21bba4a8a920a3398aaaff98dc9a02ab6a30f88914dcbff273f8c5fb67504c",
       "check_name": "LinkToHref",
       "message": "Potentially unsafe model attribute in `link_to` href",
       "file": "app/views/admin/subscriptions/_subscription.html.erb",
-      "line": 171,
+      "line": 96,
       "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
-      "code": "link_to(Current.new.stripe_payment_intent_url, :class => \"group flex items-center space-x-1\")",
+      "code": "link_to(t(\".stripe_payment_intent_url\"), Current.new.stripe_payment_intent_url, :class => \"link\", :target => \"_blank\", :rel => \"noopener\")",
       "render_path": [
         {
           "type": "controller",

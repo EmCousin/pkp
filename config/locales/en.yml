@@ -553,6 +553,8 @@ en:
       my_account: "My Account"
       logout: "Logout"
   kaminari:
+    paginator:
+      label: Pagination
     gap:
       truncate: '...'
     first_page:

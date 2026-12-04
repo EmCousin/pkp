@@ -865,8 +865,11 @@ fr:
           description: Combinez les critères pour affiner les résultats.
           all: Tous
           courses: Cours annuels
+          reset: Réinitialiser
       show:
         title: Inscription n°%{id}
+        requirements: Étapes de l'inscription
+        member_details: Coordonnées de l'élève
         transfer_discovery_session: Déplacer vers une autre date
         payment: Paiement
         paid: Payé
@@ -1375,6 +1378,8 @@ fr:
       my_members: "Mes membres"
       logout: "Déconnexion"
   kaminari:
+    paginator:
+      label: Pagination
     gap:
       truncate: '...'
     first_page:

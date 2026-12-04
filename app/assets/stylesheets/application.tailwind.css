@@ -69,6 +69,11 @@ body::before {
     @apply flex w-full;
   }
 
+  /* Kaminari pagination (app/views/kaminari). Pages without a link render as plain text. */
+  .page-link {
+    @apply focus-ring inline-flex min-w-10 items-center justify-center rounded-lg border-[1.5px] border-line bg-white px-3 py-2 text-sm font-medium text-ink no-underline hover:bg-canvas aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white;
+  }
+
   .link {
     @apply focus-ring rounded-sm font-medium text-brand-ink underline underline-offset-2 hover:text-ink;
   }
@@ -125,7 +130,8 @@ body::before {
     @apply border-danger;
   }
 
-  select.input {
+  /* Single selects only: a multiple select lists its options, so the chevron would sit on top of them. */
+  select.input:not([multiple]) {
     @apply appearance-none bg-no-repeat pr-10;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23605E5E' stroke-width='2' fill='none'/%3E%3C/svg%3E");
     background-position: right 0.875rem center;
@@ -207,34 +213,4 @@ body::before {
   .badge-danger {
     @apply bg-danger-soft text-danger;
   }
-}
-
-/* PAGY */
-
-.page-item {
-  @apply inline-block;
-}
-
-.page-link {
-  @apply relative z-10 inline-flex items-center justify-center px-4 py-2 mx-1 text-sm font-medium border border-gray-300 bg-white text-gray-700 hover:bg-slate-100 hover:text-blue-600 transition-colors duration-150 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:z-20;
-}
-
-.page-item.active .page-link {
-  @apply bg-blue-600 text-white border-blue-600 cursor-default pointer-events-none shadow;
-}
-
-.page-item:not(.active) .page-link {
-  @apply hover:bg-blue-50 hover:text-blue-700;
-}
-
-.page-item.disabled .page-link {
-  @apply bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed pointer-events-none;
-}
-
-ul[aria-label="pager"] {
-  @apply flex flex-row items-center justify-center gap-0;
-}
-
-nav[role="navigation"] {
-  @apply my-4;
 }
