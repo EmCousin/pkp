@@ -1,157 +1,105 @@
-<%= form_with model: [:admin, @camp], class: "space-y-8" do |form| %>
-  <% if @camp.errors.any? %>
-    <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded-r-lg">
-      <div class="flex">
-        <div class="flex-shrink-0">
-          <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-          </svg>
-        </div>
-        <div class="ml-3">
-          <h3 class="text-sm font-semibold text-red-800">
-            <%= t('errors.template.header', count: @camp.errors.count, model: Camp.model_name.human) %>
-          </h3>
-          <div class="mt-2 text-sm text-red-700">
-            <ul class="list-disc pl-5 space-y-1">
-              <% @camp.errors.full_messages.each do |message| %>
-                <li><%= message %></li>
-              <% end %>
-            </ul>
-          </div>
-        </div>
-      </div>
+<%# locals: (camp:) -%>
+<% switch_label = { class: 'flex items-center gap-3' } %>
+<%= form_with model: [:admin, camp], skip_default_ids: false do |form| %>
+  <% if camp.errors.any? %>
+    <div class="mb-4">
+      <%= alert_tag(tone: :danger, title: t('errors.template.header', count: camp.errors.count, model: Camp.model_name.human)) do %>
+        <ul class="list-disc pl-5">
+          <% camp.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      <% end %>
     </div>
   <% end %>
 
-  <!-- Basic Information Section -->
-  <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <div class="mb-6">
-      <h3 class="text-lg font-semibold text-gray-900">Informations de base</h3>
-      <p class="text-sm text-gray-600">Détails principaux du stage</p>
+  <section class="card mb-4" aria-labelledby="camp-form-details">
+    <h2 id="camp-form-details" class="text-lg font-semibold">Informations de base</h2>
+    <p class="mb-4 text-[15px] text-muted">Détails principaux du stage</p>
+    <div class="field">
+      <%= form.label :title, class: 'label' %>
+      <%= form.text_field :title, class: 'input', placeholder: 'Nom du stage' %>
     </div>
-
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-      <div>
-        <%= form.label :title, class: "block text-sm font-medium text-gray-700" %>
-        <%= form.text_field :title, class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm", placeholder: "Nom du stage" %>
+    <div class="sm:grid sm:grid-cols-3 sm:gap-x-3">
+      <div class="field">
+        <%= form.label :price, class: 'label' %>
+        <%= form.number_field :price, step: 0.01, min: 0, class: 'input', placeholder: '0.00' %>
       </div>
-
-      <div>
-        <%= form.label :price, class: "block text-sm font-medium text-gray-700" %>
-        <div class="mt-1 relative rounded-md shadow-sm">
-          <%= form.number_field :price, step: 0.01, min: 0, class: "appearance-none block w-full pr-12 px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm", placeholder: "0.00" %>
-          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-            <span class="text-gray-500 sm:text-sm">€</span>
-          </div>
-        </div>
+      <div class="field">
+        <%= form.label :external_price, class: 'label' %>
+        <%= form.number_field :external_price, step: 0.01, min: 0, class: 'input', placeholder: '0.00' %>
       </div>
-
-      <div>
-        <%= form.label :external_price, class: "block text-sm font-medium text-gray-700" %>
-        <div class="mt-1 relative rounded-md shadow-sm">
-          <%= form.number_field :external_price, step: 0.01, min: 0, class: "appearance-none block w-full pr-12 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm", placeholder: "0.00" %>
-          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none"><span class="text-gray-500 sm:text-sm">€</span></div>
-        </div>
-      </div>
-
-      <div>
-        <%= form.label :capacity, class: "block text-sm font-medium text-gray-700" %>
-        <%= form.number_field :capacity, min: 1, class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm", placeholder: "Nombre de places" %>
-      </div>
-
-      <div>
-        <%= form.label :starts_at, class: "block text-sm font-medium text-gray-700" %>
-        <%= form.date_field :starts_at, class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
-      </div>
-
-      <div>
-        <%= form.label :ends_at, class: "block text-sm font-medium text-gray-700" %>
-        <%= form.date_field :ends_at, class: "mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm" %>
+      <div class="field">
+        <%= form.label :capacity, class: 'label' %>
+        <%= form.number_field :capacity, min: 1, class: 'input', placeholder: 'Nombre de places' %>
       </div>
     </div>
-  </div>
-
-  <!-- Cover Picture Section -->
-  <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <div class="mb-6">
-      <%= form.label :cover_picture, class: "text-lg font-semibold text-gray-900" %>
-      <p class="text-sm text-gray-600"><%= t('.cover_picture_headline') %></p>
-    </div>
-
-    <div data-controller="image-upload" data-image-upload-output-class="mx-auto h-64 w-full object-cover rounded-lg shadow-lg">
-      <div class="mt-1 flex justify-center px-6 pt-8 pb-10 border-2 border-gray-300 border-dashed rounded-md relative group">
-        <div class="space-y-3 text-center pointer-events-none">
-          <% if @camp.cover_picture.attached? %>
-            <%= image_tag @camp.cover_picture, class: "mx-auto w-full object-cover rounded-lg shadow-lg", data: { image_upload_target: 'output' } %>
-          <% else %>
-            <div data-image-upload-target="output" class="space-y-3 text-center pointer-events-none">
-              <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <div class="flex text-sm text-gray-600 justify-center">
-                <span class="font-medium text-slate-800"><%= t('.upload_file') %></span>
-                <p class="pl-1"><%= t('.or_drag_drop') %></p>
-              </div>
-            </div>
-          <% end %>
-        </div>
-        <%= form.file_field :cover_picture,
-                            class: "absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10",
-                            accept: "image/*",
-                            data: { image_upload_target: "input", action: "image-upload#preview" } %>
+    <div class="grid grid-cols-2 gap-x-3">
+      <div class="field mb-0">
+        <%= form.label :starts_at, class: 'label' %>
+        <%= form.date_field :starts_at, class: 'input' %>
+      </div>
+      <div class="field mb-0">
+        <%= form.label :ends_at, class: 'label' %>
+        <%= form.date_field :ends_at, class: 'input' %>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Description Section -->
-  <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <div class="mb-6">
-      <%= form.label :description, class: "text-lg font-semibold text-gray-900" %>
-      <p class="text-sm text-gray-600"><%= t('.description_headline') %></p>
+  <section class="card mb-4" aria-labelledby="camp-form-cover"
+           data-controller="image-upload" data-image-upload-output-class="h-48 w-full rounded-xl object-cover">
+    <h2 id="camp-form-cover" class="text-lg font-semibold"><%= Camp.human_attribute_name(:cover_picture) %></h2>
+    <p class="mb-4 text-[15px] text-muted"><%= t('.cover_picture_headline') %></p>
+    <% if camp.cover_picture.attached? %>
+      <%= image_tag camp.cover_picture, alt: '', class: 'mb-4 h-48 w-full rounded-xl object-cover', data: { image_upload_target: 'output' } %>
+    <% else %>
+      <div class="mb-4 h-48 w-full rounded-xl bg-canvas" aria-hidden="true" data-image-upload-target="output"></div>
+    <% end %>
+    <div class="field mb-0">
+      <%= form.label :cover_picture, class: 'label' %>
+      <%= form.file_field :cover_picture, accept: 'image/*',
+                          data: { image_upload_target: 'input', action: 'image-upload#preview' },
+                          class: 'focus-ring block w-full text-sm text-muted file:mr-3 file:cursor-pointer file:rounded-lg file:border-[1.5px] file:border-control file:bg-white file:px-3 file:py-2 file:font-semibold file:text-ink hover:file:bg-canvas' %>
     </div>
+  </section>
 
-    <div class="mt-1" data-turbo-permanent>
-      <%= form.rich_text_area :description, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-slate-800 focus:border-slate-800 sm:text-sm min-h-[200px]" %>
+  <section class="card mb-4" aria-labelledby="camp-form-description">
+    <h2 id="camp-form-description" class="text-lg font-semibold"><%= Camp.human_attribute_name(:description) %></h2>
+    <p class="mb-4 text-[15px] text-muted"><%= t('.description_headline') %></p>
+    <div data-turbo-permanent>
+      <%= form.label :description, class: 'sr-only' %>
+      <%= form.rich_text_area :description, class: 'input min-h-[200px]' %>
     </div>
-  </div>
+  </section>
 
-  <!-- Visibility Section -->
-  <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <div class="mb-6">
-      <h3 class="text-lg font-semibold text-gray-900"><%= t('.visibility_title') %></h3>
-      <p class="text-sm text-gray-600"><%= t('.visibility_headline') %></p>
+  <section class="card mb-4" aria-labelledby="camp-form-visibility">
+    <h2 id="camp-form-visibility" class="text-lg font-semibold"><%= t('.visibility_title') %></h2>
+    <p class="mb-4 text-[15px] text-muted"><%= t('.visibility_headline') %></p>
+    <div class="space-y-3">
+      <%= form.switch :active, label_options: switch_label do %>
+        <span class="text-[15px]"><%= Camp.human_attribute_name(:active) %></span>
+      <% end %>
+      <%= form.switch :visible_to_externals, label_options: switch_label do %>
+        <span class="text-[15px]"><%= Camp.human_attribute_name(:visible_to_externals) %></span>
+      <% end %>
     </div>
+  </section>
 
-    <div class="flex items-center">
-      <%= form.switch :active %>
-      <%= form.label :active, class: "ml-2 block text-sm text-gray-900" %>
+  <section class="card mb-4" aria-labelledby="camp-form-open">
+    <h2 id="camp-form-open" class="text-lg font-semibold"><%= t('.open_title') %></h2>
+    <p class="mb-4 text-[15px] text-muted"><%= t('.open_headline') %></p>
+    <div class="space-y-3">
+      <%= form.switch :open, label_options: switch_label do %>
+        <span class="text-[15px]"><%= Camp.human_attribute_name(:open) %></span>
+      <% end %>
+      <%= form.switch :open_to_externals, label_options: switch_label do %>
+        <span class="text-[15px]"><%= Camp.human_attribute_name(:open_to_externals) %></span>
+      <% end %>
     </div>
-    <div class="flex items-center mt-4">
-      <%= form.switch :visible_to_externals %>
-      <%= form.label :visible_to_externals, class: "ml-2 block text-sm text-gray-900" %>
-    </div>
-  </div>
+  </section>
 
-  <!-- Open Section -->
-  <div class="bg-white border border-gray-200 rounded-lg p-6">
-    <div class="mb-6">
-      <h3 class="text-lg font-semibold text-gray-900"><%= t('.open_title') %></h3>
-      <p class="text-sm text-gray-600"><%= t('.open_headline') %></p>
-    </div>
-
-    <div class="flex items-center">
-      <%= form.switch :open %>
-      <%= form.label :open, class: "ml-2 block text-sm text-gray-900" %>
-    </div>
-    <div class="flex items-center mt-4">
-      <%= form.switch :open_to_externals %>
-      <%= form.label :open_to_externals, class: "ml-2 block text-sm text-gray-900" %>
-    </div>
-  </div>
-
-  <!-- Action Buttons -->
-  <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
-    <%= link_to t('.cancel'), admin_camps_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-800" %>
-    <%= form.submit class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-slate-800 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-800" %>
+  <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <%= link_to t('.cancel'), admin_camps_path, class: 'btn btn-secondary' %>
+    <%= form.submit class: 'btn btn-primary' %>
   </div>
 <% end %>

@@ -1,17 +1,10 @@
+<%# locals: (camp:) -%>
 <% if camp.open? && camp.open_to_externals? %>
-  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-    <%= t('.open_to_everyone') %>
-  </span>
+  <%= badge_tag t('.open_to_everyone'), tone: :success %>
 <% elsif camp.open? %>
-  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-    <%= t('.open_to_students') %>
-  </span>
+  <%= badge_tag t('.open_to_students'), tone: :success %>
 <% elsif camp.open_to_externals? %>
-  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-    <%= t('.open_to_externals') %>
-  </span>
+  <%= badge_tag t('.open_to_externals'), tone: :success %>
 <% else %>
-  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-    <%= t('.closed') %>
-  </span>
+  <%= badge_tag t('.closed') %>
 <% end %>
